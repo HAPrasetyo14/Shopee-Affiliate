@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#ee4d2d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Affiliate Cuan">
+    <meta name="description" content="Shopee Affiliate Analyzer, Smart Product Getter & Viral Content Studio siap pakai untuk mencari produk Komisi Xtra paling cuan.">
+    <title>Affiliate Cuan Finder (Shopee Edition) - Riset Produk & Ide Konten Viral</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        shopee: {
+                            50: '#fff5f2',
+                            100: '#ffe6df',
+                            200: '#ffd0c2',
+                            300: '#ffae96',
+                            400: '#ff7e59',
+                            500: '#ee4d2d', // Warna Utama Shopee
+                            600: '#d73211',
+                            700: '#b32408',
+                            800: '#93200b',
+                            900: '#7a1f0f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ee4d2d;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        @keyframes pulseSubtle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+        .animate-pulse-subtle {
+            animation: pulseSubtle 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header Navigation -->
+    <header class="bg-gradient-to-r from-shopee-600 via-shopee-500 to-orange-500 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 backdrop-blur-sm p-2.5 rounded-xl border border-white/30 shadow-inner">
+                        <i data-lucide="flame" class="w-7 h-7 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Affiliate Cuan Finder</h1>
+                            <span class="bg-yellow-300 text-shopee-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">Shopee Edition</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-shopee-100">Ambil produk Shopee, hitung komisi Xtra tertinggi & buat ide konten viral otomatis</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <!-- AI Status Indicator Badge (Clickable to open Settings) -->
+                    <button onclick="openSettingsModal()" id="aiStatusNavbarBadge" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white font-bold px-3 py-2 rounded-xl border border-white/25 transition-all text-xs cursor-pointer" title="Pengaturan Gemini API Key & Backup Data">
+                        <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span id="aiStatusText">Cek AI...</span>
+                    </button>
+
+                    <button onclick="openShopeeGetterModal('search')" class="inline-flex items-center gap-2 bg-yellow-300 hover:bg-yellow-200 text-shopee-900 font-extrabold px-4 py-2.5 rounded-xl shadow-md transition-all active:scale-95 text-xs sm:text-sm">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span>Ambil dari Shopee</span>
+                    </button>
+                    <button onclick="openBattleContentModal()" class="inline-flex items-center gap-2 bg-slate-900/85 hover:bg-slate-900 text-white font-bold px-3.5 py-2.5 rounded-xl shadow-md border border-white/15 transition-all active:scale-95 text-xs sm:text-sm">
+                        <i data-lucide="swords" class="w-4 h-4 text-yellow-300"></i>
+                        <span>Konten Battle Produk</span>
+                    </button>
+                    <button onclick="openProductModal()" class="inline-flex items-center gap-1.5 bg-white text-shopee-600 hover:bg-shopee-50 font-bold px-3.5 py-2.5 rounded-xl shadow-md transition-all active:scale-95 text-xs sm:text-sm">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Input Manual</span>
+                    </button>
+                    <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white font-semibold px-3 py-2.5 rounded-xl border border-white/25 transition-all text-xs sm:text-sm" title="Pengaturan API Key & Backup Data">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span class="hidden xl:inline">API Key & Data</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Quick Bar: Ambil Produk dari Shopee (URL Paste & Quick Search) -->
+        <section class="bg-white border-2 border-orange-200/80 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1 max-w-md">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-shopee-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider">Smart Getter</span>
+                        <h2 class="text-sm sm:text-base font-extrabold text-slate-800">Ambil Produk Langsung dari Shopee</h2>
+                    </div>
+                    <p class="text-xs text-slate-500">Paste link Shopee / teks share aplikasi, atau cari produk Komisi Xtra terlaris dengan AI.</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-grow max-w-2xl">
+                    <div class="relative flex-grow">
+                        <i data-lucide="link-2" class="w-4 h-4 text-shopee-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="quickShopeeInput" onkeydown="if(event.key==='Enter') handleQuickShopeeAction()" placeholder="Paste link produk Shopee (shopee.co.id / s.shopee.co.id) atau ketik kata kunci..." class="w-full pl-10 pr-4 py-2.5 bg-orange-50/40 border border-orange-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-shopee-500/30 focus:border-shopee-500">
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="handleQuickShopeeAction()" id="btnQuickFetch" class="flex-grow sm:flex-grow-0 inline-flex items-center justify-center gap-1.5 bg-shopee-500 hover:bg-shopee-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition active:scale-95">
+                            <i data-lucide="zap" class="w-4 h-4"></i>
+                            <span>Ambil Produk</span>
+                        </button>
+                        <button onclick="openShopeeGetterModal('catalog')" class="inline-flex items-center justify-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border border-amber-300/70 transition">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i>
+                            <span>Katalog Xtra</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Info Banner & Simulasi Target Penjualan -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="bg-orange-100 text-shopee-600 p-2 rounded-xl shrink-0 mt-0.5 sm:mt-0">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                </div>
+                <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <strong class="text-slate-800">Strategi Cuan Maksimal:</strong> Fokus pada produk berlabel <span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">Komisi Xtra</span> di toko <strong>Mall / Star+</strong>, lalu klik tombol <strong class="text-indigo-600">Ide Konten Viral</strong> di kartu produk untuk langsung posting ke TikTok, X, & Threads!
+                </div>
+            </div>
+
+            <!-- Simulasi Konversi Penjualan -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 shrink-0 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="flex items-center justify-between sm:justify-start gap-2">
+                    <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="calculator" class="w-4 h-4 text-shopee-500"></i>
+                        Simulasi Laku:
+                    </span>
+                    <span id="targetSalesBadge" class="bg-shopee-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-lg">50 pcs/bln</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <input type="range" id="targetSalesSlider" min="5" max="500" step="5" value="50" oninput="updateTargetSales(this.value)" class="w-full sm:w-28 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                    <div class="text-right border-l border-slate-200 pl-3 hidden sm:block">
+                        <span class="text-[10px] text-slate-400 block leading-none">Total Gabungan</span>
+                        <span id="combinedMonthlyBadge" class="text-xs font-extrabold text-emerald-600">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Winner Highlights -->
+        <section id="winnerHighlights" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Rendered dynamically via JS -->
+        </section>
+
+        <!-- Controls: Filter, Sort, & View Switcher -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Search & Category Filter -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-grow">
+                    <div class="relative flex-grow max-w-md">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" oninput="renderAll()" placeholder="Filter produk di daftar perbandingan..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-shopee-500/30 focus:border-shopee-500 transition-all">
+                    </div>
+
+                    <select id="filterShopType" onchange="renderAll()" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-shopee-500/30 focus:border-shopee-500">
+                        <option value="ALL">Semua Tipe Toko</option>
+                        <option value="Shopee Mall">Shopee Mall</option>
+                        <option value="Star+">Star+</option>
+                        <option value="Star">Star Seller</option>
+                        <option value="Normal">Toko Reguler</option>
+                    </select>
+
+                    <!-- Cap Komisi Reguler Toggle -->
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer select-none" title="Aturan Shopee Affiliate: Komisi Reguler dibatasi maks Rp10.000/item, sedangkan Komisi Xtra tanpa batas maksimal!">
+                        <input type="checkbox" id="applyCapCheckbox" checked onchange="handleToggleCap()" class="rounded text-shopee-500 focus:ring-shopee-500 w-4 h-4 accent-shopee-500">
+                        <span>Cap Reguler Maks Rp10rb</span>
+                    </label>
+                </div>
+
+                <!-- Sort & View Toggle -->
+                <div class="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-3">
+                    <div class="flex items-center gap-2 flex-grow sm:flex-grow-0">
+                        <span class="text-xs font-semibold text-slate-500 whitespace-nowrap">Urutkan:</span>
+                        <select id="sortBySelect" onchange="renderAll()" class="w-full sm:w-auto px-3.5 py-2 bg-orange-50/70 border border-orange-200 text-shopee-800 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
+                            <option value="cuanScore">🏆 Rekomendasi Utama (Paling Cuan)</option>
+                            <option value="commissionRp">💰 Komisi Rupiah Terbesar (Rp)</option>
+                            <option value="hotScore">🔥 Produk Paling Hot (Terlaris)</option>
+                            <option value="commissionPct">📈 Persentase Komisi Efektif (%)</option>
+                            <option value="monthlySales">📦 Penjualan Bulanan Terbanyak</option>
+                            <option value="priceAsc">🏷️ Harga Termurah</option>
+                        </select>
+                    </div>
+
+                    <!-- View Switcher -->
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+                        <button id="btnViewCards" onclick="setViewMode('cards')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-shopee-600 shadow-sm">
+                            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                            <span>Kartu</span>
+                        </button>
+                        <button id="btnViewTable" onclick="setViewMode('table')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                            <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
+                            <span>Tabel</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparison Area (Cards or Table) -->
+        <section id="comparisonContainer">
+            <!-- Dynamically populated -->
+        </section>
+
+        <!-- Visual Head-to-Head Matrix (Komisi vs Kelarisan) -->
+        <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="bar-chart-horizontal" class="w-5 h-5 text-shopee-500"></i>
+                        Visualisasi Perbandingan Langsung: Komisi vs Tingkat Hot Produk
+                    </h2>
+                    <p class="text-xs text-slate-500">Semakin panjang kedua bar (Hijau & Oranye), semakin ideal produk tersebut dijadikan konten affiliate utama.</p>
+                </div>
+                <div class="flex items-center gap-4 text-xs font-semibold">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Komisi / Item (Rp)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-shopee-500 inline-block"></span> Skor Hot (Laris)</span>
+                </div>
+            </div>
+
+            <div id="visualBarsContainer" class="space-y-4">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-8 py-5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+            <p><strong>Affiliate Cuan Finder (Shopee Edition)</strong> &bull; Production-Ready Web App untuk Kreator Shopee Affiliate.</p>
+            <div class="flex flex-wrap items-center gap-3">
+                <button onclick="openSettingsModal()" class="text-shopee-600 font-bold hover:underline inline-flex items-center gap-1">
+                    <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+                    <span>⚙️ API Key & Backup Data (.json)</span>
+                </button>
+                <span class="text-slate-300">|</span>
+                <span>Auto-Save Browser Aktif</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: SMART SHOPEE PRODUCT GETTER (SEARCH / LINK / CATALOG) -->
+    <!-- ========================================================= -->
+    <div id="shopeeGetterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden my-6 flex flex-col max-h-[90vh]">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-shopee-600 via-shopee-500 to-orange-500 px-5 sm:px-6 py-4 flex items-center justify-between text-white shrink-0">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                        <i data-lucide="shopping-bag" class="w-5 h-5 text-yellow-300"></i>
+                        <span>Ambil Produk dari Shopee (Smart Product Getter)</span>
+                    </h3>
+                    <p class="text-xs text-orange-100 mt-0.5">Cari produk Shopee live dengan AI, import dari Link/Share Aplikasi Shopee, atau pilih Katalog Komisi Xtra</p>
+                </div>
+                <button onclick="closeShopeeGetterModal()" class="text-white/80 hover:text-white p-1.5 rounded-xl hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="bg-slate-50 border-b border-slate-200 px-5 pt-3 flex items-center gap-2 overflow-x-auto shrink-0">
+                <button id="tabGetterSearch" onclick="switchGetterTab('search')" class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-shopee-500 text-shopee-600 bg-white whitespace-nowrap flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Live AI Search Shopee</span>
+                </button>
+                <button id="tabGetterLink" onclick="switchGetterTab('link')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+                    <i data-lucide="link" class="w-4 h-4"></i>
+                    <span>Import Link / Teks Share Shopee</span>
+                </button>
+                <button id="tabGetterCatalog" onclick="switchGetterTab('catalog')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+                    <i data-lucide="award" class="w-4 h-4"></i>
+                    <span>Katalog Viral Komisi Xtra (Instan)</span>
+                </button>
+            </div>
+
+            <!-- Modal Body Scrollable -->
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-grow">
+
+                <!-- TAB A: LIVE AI SEARCH SHOPEE -->
+                <div id="panelGetterSearch" class="space-y-4">
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative flex-grow">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="aiShopeeSearchQuery" onkeydown="if(event.key==='Enter') searchShopeeWithAI()" placeholder="Ketik produk Shopee... misal: Sunscreen Jerawat, Vacuum Portable, Panci Listrik, TWS Gaming" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-shopee-500/30 focus:border-shopee-500">
+                        </div>
+                        <button onclick="searchShopeeWithAI()" id="btnRunAiSearch" class="inline-flex items-center justify-center gap-2 bg-shopee-500 hover:bg-shopee-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition shrink-0">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                            <span>Cari Produk Shopee</span>
+                        </button>
+                    </div>
+
+                    <!-- Quick Keyword Chips -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-semibold text-slate-400 mr-1">Pencarian Populer:</span>
+                        <button onclick="quickKeywordSearch('Sunscreen Viral Komisi Xtra')" class="text-xs bg-orange-50 hover:bg-orange-100 text-shopee-700 px-2.5 py-1 rounded-lg border border-orange-200 transition">🧴 Sunscreen Viral</button>
+                        <button onclick="quickKeywordSearch('TWS Bluetooth Gaming ANC')" class="text-xs bg-orange-50 hover:bg-orange-100 text-shopee-700 px-2.5 py-1 rounded-lg border border-orange-200 transition">🎧 TWS Bluetooth</button>
+                        <button onclick="quickKeywordSearch('Vacuum Cleaner Kasur Tungau')" class="text-xs bg-orange-50 hover:bg-orange-100 text-shopee-700 px-2.5 py-1 rounded-lg border border-orange-200 transition">🧹 Vacuum Tungau</button>
+                        <button onclick="quickKeywordSearch('Panci Listrik Multifungsi Anak Kos')" class="text-xs bg-orange-50 hover:bg-orange-100 text-shopee-700 px-2.5 py-1 rounded-lg border border-orange-200 transition">🍲 Panci Listrik</button>
+                        <button onclick="quickKeywordSearch('kipas angin portable high speed')" class="text-xs bg-orange-50 hover:bg-orange-100 text-shopee-700 px-2.5 py-1 rounded-lg border border-orange-200 transition">💨 Kipas Jet Portable</button>
+                        <button onclick="quickKeywordSearch('Tas Selempang Wanita Estetik')" class="text-xs bg-orange-50 hover:bg-orange-100 text-shopee-700 px-2.5 py-1 rounded-lg border border-orange-200 transition">👜 Tas Wanita</button>
+                    </div>
+
+                    <!-- AI Search Results Container -->
+                    <div id="aiSearchResultsArea" class="space-y-3 pt-1">
+                        <div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-8 text-center">
+                            <i data-lucide="shopping-cart" class="w-9 h-9 text-shopee-400 mx-auto mb-2"></i>
+                            <h4 class="text-sm font-bold text-slate-700">Cari Produk Apa Saja di Shopee</h4>
+                            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Ketik kata kunci di atas, AI akan mencarikan produk populer di Shopee lengkap dengan estimasi harga pasar, penjualan bulanan, status toko Mall/Star+, dan estimasi Komisi Xtra.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB B: IMPORT VIA LINK / TEKS SHARE SHOPEE -->
+                <div id="panelGetterLink" class="hidden space-y-4">
+                    <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 space-y-1">
+                        <div class="font-bold flex items-center gap-1.5">
+                            <i data-lucide="info" class="w-4 h-4 text-blue-600"></i>
+                            <span>Cara paling akurat ambil dari Aplikasi / Web Shopee:</span>
+                        </div>
+                        <p class="text-blue-800 leading-relaxed">
+                            1. Salin URL produk dari browser (contoh: <code class="bg-white px-1.5 py-0.5 rounded border border-blue-200">https://shopee.co.id/Skintific-5X-Ceramide-i.4578.19283</code>) <strong>ATAU</strong><br>
+                            2. Dari aplikasi HP Shopee, klik tombol <strong>Share (Bagikan) &rarr; Salin Info / Salin Tautan</strong> (misal: <em>"Cek [Nama Produk] dengan harga Rp149.000. Dapatkan di Shopee sekarang! https://s.shopee.co.id/..."</em>) lalu paste di bawah.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Paste Link Produk / Teks Share Shopee di Sini:</label>
+                        <textarea id="shopeeLinkTextarea" rows="3" placeholder="Contoh: Cek Baseus Bowie E16 TWS Bluetooth 5.3 Earphone dengan harga Rp159.000! https://shopee.co.id/Baseus-Bowie-E16-TWS-Bluetooth-5.3-i.6384912.238491029" class="w-full p-3.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-shopee-500/30 focus:border-shopee-500"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="fillSampleShopeeShareText()" class="text-xs font-semibold text-shopee-600 hover:underline">
+                            Coba dengan contoh link Shopee
+                        </button>
+                        <button type="button" onclick="extractProductFromShopeeLink()" id="btnExtractLink" class="inline-flex items-center gap-2 bg-shopee-500 hover:bg-shopee-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition">
+                            <i data-lucide="wand-2" class="w-4 h-4"></i>
+                            <span>Ekstrak & Lengkapi Data Produk</span>
+                        </button>
+                    </div>
+
+                    <div id="linkExtractionStatus" class="hidden"></div>
+                </div>
+
+                <!-- TAB C: KATALOG VIRAL KOMISI XTRA INSTAN -->
+                <div id="panelGetterCatalog" class="hidden space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <p class="text-xs text-slate-600">Daftar produk Shopee yang terbukti konversi tinggi & memiliki program <strong>Komisi Xtra</strong>:</p>
+                        <select id="catalogCatFilter" onchange="renderBuiltInCatalog()" class="px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
+                            <option value="ALL">Semua Kategori</option>
+                            <option value="Skincare & Beauty">Skincare & Beauty</option>
+                            <option value="Elektronik & Gadget">Elektronik & Gadget</option>
+                            <option value="Rumah Tangga">Rumah Tangga</option>
+                            <option value="Fashion & Outfit">Fashion & Outfit</option>
+                            <option value="Ibu & Bayi">Ibu & Bayi</option>
+                        </select>
+                    </div>
+                    <div id="builtInCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: GENERATOR IDE KONTEN VIRAL MULTI-PLATFORM        -->
+    <!-- ========================================================= -->
+    <div id="contentGeneratorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden my-6 flex flex-col max-h-[92vh]">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-indigo-700 via-violet-600 to-shopee-500 px-5 sm:px-6 py-4 flex items-center justify-between text-white shrink-0">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="contentModalModeBadge" class="bg-yellow-300 text-slate-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">Single Produk</span>
+                        <h3 class="text-base sm:text-lg font-extrabold">Viral Content Studio Affiliate</h3>
+                    </div>
+                    <p id="contentModalSubtitle" class="text-xs text-indigo-100 mt-0.5 line-clamp-1">Buat skrip TikTok, Thread X (Twitter), Threads, & WA/Telegram siap posting</p>
+                </div>
+                <button onclick="closeContentModal()" class="text-white/80 hover:text-white p-1.5 rounded-xl hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Configuration Bar (Product Selection for Battle + Angle + AI Regenerate) -->
+            <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 space-y-3 shrink-0">
+                <!-- Battle Selector (Only visible in battle mode) -->
+                <div id="battleSelectorBox" class="hidden bg-amber-50/80 border border-amber-200 rounded-xl p-3">
+                    <div class="text-xs font-bold text-amber-900 mb-2 flex items-center gap-1.5">
+                        <i data-lucide="swords" class="w-4 h-4 text-shopee-600"></i>
+                        <span>Pilih 2 - 3 Produk untuk Dibandingkan dalam Konten "Battle / Mending Mana?":</span>
+                    </div>
+                    <div id="battleCheckboxes" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-grow">
+                        <label class="text-xs font-bold text-slate-600 whitespace-nowrap">Angle Konten:</label>
+                        <select id="contentAngleSelect" onchange="generateInstantContentPreview()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-indigo-500 flex-grow max-w-md">
+                            <option value="racun_jujur">🔥 Racun Spill Jujur / Review Pemakaian Nyata</option>
+                            <option value="pas_problem">💡 Problem - Agitate - Solution (Solusi Masalah)</option>
+                            <option value="fomo_promo">⚡ FOMO Promo / Harga Anjlok / Worth It Banget</option>
+                            <option value="unboxing_asmr">📦 Unboxing Estetik & First Impression</option>
+                            <option value="battle_versus">⚔️ Battle Versus: Mending Beli Mana?</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="affiliateCustomLink" oninput="generateInstantContentPreview()" placeholder="Link Affiliate Anda (opsional: s.shopee.co.id/...)" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs w-48 sm:w-56 focus:outline-none focus:border-shopee-500">
+                        <button onclick="generateAIContentForProduct()" id="btnAiRegenerateContent" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition shrink-0">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-yellow-300"></i>
+                            <span>AI Variasi Baru</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Platform Tabs -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pt-1">
+                    <button onclick="switchPlatformTab('tiktok')" id="platTab_tiktok" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 bg-slate-900 text-white shadow-xs whitespace-nowrap">
+                        <span>🎵 TikTok / Shopee Video / Reels</span>
+                    </button>
+                    <button onclick="switchPlatformTab('twitter')" id="platTab_twitter" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap">
+                        <span>𝕏 Thread X (Twitter)</span>
+                    </button>
+                    <button onclick="switchPlatformTab('threads')" id="platTab_threads" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap">
+                        <span>🧵 Threads Conversational</span>
+                    </button>
+                    <button onclick="switchPlatformTab('wa')" id="platTab_wa" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap">
+                        <span>💬 Grup WA / Telegram Racun</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Output Area -->
+            <div id="contentOutputContainer" class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-grow bg-slate-50/50">
+                <!-- Dynamically rendered -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: TAMBAH / EDIT PRODUK MANUAL (+ LINK SHOPEE)      -->
+    <!-- ========================================================= -->
+    <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-100 overflow-hidden my-8">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-shopee-600 to-orange-500 px-6 py-4 flex items-center justify-between text-white">
+                <h3 id="modalTitle" class="text-lg font-bold flex items-center gap-2">
+                    <i data-lucide="package-plus" class="w-5 h-5"></i>
+                    <span>Tambah / Edit Produk Affiliate</span>
+                </h3>
+                <button onclick="closeProductModal()" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <form id="productForm" onsubmit="handleSaveProduct(event)" class="p-6 space-y-4">
+                <input type="hidden" id="productId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Produk *</label>
+                        <input type="text" id="prodName" required placeholder="Contoh: TWS Bluetooth Earphone ANC" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-shopee-500/30 focus:border-shopee-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kategori *</label>
+                        <select id="prodCategory" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-shopee-500/30 focus:border-shopee-500">
+                            <option value="Skincare & Beauty">Skincare & Beauty</option>
+                            <option value="Fashion & Outfit">Fashion & Outfit</option>
+                            <option value="Elektronik & Gadget">Elektronik & Gadget</option>
+                            <option value="Rumah Tangga">Rumah Tangga</option>
+                            <option value="Ibu & Bayi">Ibu & Bayi</option>
+                            <option value="Kesehatan">Kesehatan</option>
+                            <option value="Makanan & Minuman">Makanan & Minuman</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Harga Produk (Rp) *</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                            <input type="number" id="prodPrice" required min="500" step="100" oninput="updateModalLivePreview()" placeholder="150000" class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-shopee-500/30 focus:border-shopee-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tipe / Status Toko *</label>
+                        <select id="prodShopType" onchange="updateModalLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-shopee-500/30 focus:border-shopee-500">
+                            <option value="Shopee Mall">Shopee Mall (Trust Tertinggi)</option>
+                            <option value="Star+">Star+ Seller (Sangat Populer)</option>
+                            <option value="Star">Star Seller (Terpercaya)</option>
+                            <option value="Normal">Toko Reguler (Cek Komisi Xtra)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 bg-orange-50/60 p-3.5 rounded-xl border border-orange-100">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Komisi Reguler (%) *</label>
+                        <div class="relative">
+                            <input type="number" id="prodRegComm" required min="0" max="50" step="0.1" value="5" oninput="updateModalLivePreview()" class="w-full pl-3.5 pr-8 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-shopee-500">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">Umumnya 1% - 8% (Cap Rp10rb)</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-shopee-700 mb-1">Komisi Xtra (%) *</label>
+                        <div class="relative">
+                            <input type="number" id="prodXtraComm" required min="0" max="80" step="0.1" value="10" oninput="updateModalLivePreview()" class="w-full pl-3.5 pr-8 py-2 bg-white border border-shopee-300 rounded-xl text-sm font-semibold text-shopee-700 focus:outline-none focus:border-shopee-500">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-shopee-500">%</span>
+                        </div>
+                        <p class="text-[11px] text-shopee-600 font-medium mt-1">Tanpa batas maksimal Rupiah!</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Penjualan Bulanan (pcs) *</label>
+                        <input type="number" id="prodSales" required min="0" step="1" oninput="updateModalLivePreview()" placeholder="Contoh: 2500" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-shopee-500/30 focus:border-shopee-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Rating Produk (1.0 - 5.0) *</label>
+                        <input type="number" id="prodRating" required min="1" max="5" step="0.1" value="4.8" oninput="updateModalLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-shopee-500/30 focus:border-shopee-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Keunggulan Utama / USP (Opsional)</label>
+                        <input type="text" id="prodHighlight" placeholder="Misal: Tahan 30 jam, anti air IPX5, garansi resmi" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-shopee-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Link Produk Shopee (Opsional)</label>
+                        <input type="text" id="prodUrl" placeholder="https://shopee.co.id/..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-shopee-500">
+                    </div>
+                </div>
+
+                <!-- Live Preview Calculation inside Modal -->
+                <div class="bg-slate-900 text-white rounded-xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] text-slate-400 block">Estimasi Komisi Bersih / 1 Pcs Terjual:</span>
+                        <span id="modalPreviewCommRp" class="text-lg font-extrabold text-emerald-400">Rp 0</span>
+                        <span id="modalPreviewCommPct" class="text-xs text-slate-300 ml-1">(0%)</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[11px] text-slate-400 block">Prediksi Skor Hot:</span>
+                        <span id="modalPreviewHot" class="text-base font-bold text-orange-400">0 / 100</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-shopee-500 hover:bg-shopee-600 text-white shadow-md shadow-shopee-500/20 transition active:scale-95">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Simpan ke Perbandingan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Konfirmasi Reset -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-orange-100 text-shopee-600 flex items-center justify-center mx-auto">
+                <i data-lucide="refresh-cw" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-800">Reset Daftar Perbandingan?</h3>
+                <p class="text-xs text-slate-500 mt-1">Daftar produk saat ini akan dikembalikan ke 4 produk populer awal Shopee Komisi Xtra.</p>
+            </div>
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                <button onclick="confirmResetData()" class="px-4 py-2 rounded-xl text-sm font-bold bg-shopee-500 hover:bg-shopee-600 text-white shadow-md transition">Ya, Reset Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 5: PENGATURAN GEMINI API KEY & MANAJEMEN DATA       -->
+    <!-- ========================================================= -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-6">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-shopee-700 px-5 sm:px-6 py-4 flex items-center justify-between text-white">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                        <i data-lucide="settings" class="w-5 h-5 text-yellow-300"></i>
+                        <span>Pengaturan Gemini API Key & Manajemen Data</span>
+                    </h3>
+                    <p class="text-xs text-slate-300 mt-0.5">Siap untuk GitHub Pages — API Key & daftar produk tersimpan aman di browser Anda</p>
+                </div>
+                <button onclick="closeSettingsModal()" class="text-white/80 hover:text-white p-1.5 rounded-xl hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-6">
+                <!-- Section 1: Gemini API Key -->
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="key-round" class="w-4 h-4 text-shopee-500"></i>
+                            <span>Konfigurasi Gemini API Key (Untuk Live AI Search & Custom Script)</span>
+                        </h4>
+                        <span id="settingsModalKeyBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Memeriksa...</span>
+                    </div>
+
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 space-y-1">
+                        <div class="font-bold flex items-center gap-1.5">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                            <span>100% Aman untuk GitHub Pages Publik:</span>
+                        </div>
+                        <p class="text-emerald-800 leading-relaxed">
+                            API Key Anda <strong>hanya disimpan secara lokal</strong> di <code class="bg-white px-1 py-0.5 rounded border border-emerald-200">localStorage</code> browser perangkat ini dan <strong>tidak pernah</strong> tertulis di dalam kode repositori publik GitHub Anda.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Masukkan Gemini API Key Anda:</label>
+                        <div class="relative flex items-center">
+                            <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." autocomplete="off" class="w-full pl-3.5 pr-20 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-shopee-500/30 focus:border-shopee-500">
+                            <button type="button" onclick="toggleApiKeyVisibility()" id="btnToggleKeyVis" class="absolute right-2.5 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-lg">
+                                Lihat
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs">
+                            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-shopee-600 font-bold hover:underline inline-flex items-center gap-1">
+                                <span>Dapatkan API Key Gratis di Google AI Studio</span>
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            </a>
+                            <span class="text-slate-400">Tanpa key, kalkulator & template instan tetap aktif!</span>
+                        </div>
+                    </div>
+
+                    <!-- Test Connection Feedback Box -->
+                    <div id="apiTestResultBox" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
+                    <!-- API Key Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button type="button" onclick="saveUserApiKey()" class="inline-flex items-center gap-1.5 bg-shopee-500 hover:bg-shopee-600 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm shadow-xs transition">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Simpan API Key</span>
+                        </button>
+                        <button type="button" onclick="testGeminiConnection()" id="btnTestApiConnection" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm shadow-xs transition">
+                            <i data-lucide="activity" class="w-4 h-4"></i>
+                            <span>Tes Koneksi AI</span>
+                        </button>
+                        <button type="button" onclick="clearUserApiKey()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm border border-slate-200 transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span>Hapus Key</span>
+                        </button>
+                    </div>
+                </div>
+
+                <hr class="border-slate-200">
+
+                <!-- Section 2: Backup, Restore & Reset Data -->
+                <div class="space-y-3">
+                    <h4 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                        <i data-lucide="database" class="w-4 h-4 text-shopee-500"></i>
+                        <span>Backup & Manajemen Data Produk (<span id="settingsProductCount">0</span> Produk Tersimpan)</span>
+                    </h4>
+                    <p class="text-xs text-slate-500">
+                        Pindahkan daftar riset produk Anda antar perangkat (HP ke Laptop) menggunakan file backup <strong>.json</strong>, atau kembalikan ke data contoh awal.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button type="button" onclick="exportProductsJson()" class="inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs transition">
+                            <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Export Backup (.json)</span>
+                        </button>
+
+                        <label class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-800 font-bold px-3.5 py-2.5 rounded-xl text-xs border border-slate-300 cursor-pointer transition">
+                            <i data-lucide="upload" class="w-4 h-4 text-indigo-600"></i>
+                            <span>Import Data (.json)</span>
+                            <input type="file" id="importJsonFileInput" accept=".json,application/json" onchange="handleImportProductsJson(event)" class="hidden">
+                        </label>
+
+                        <button type="button" onclick="closeSettingsModal(); openResetModal();" class="inline-flex items-center justify-center gap-2 bg-orange-50 hover:bg-orange-100 text-shopee-700 font-bold px-3.5 py-2.5 rounded-xl text-xs border border-orange-200 transition">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Reset Data Contoh</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ==========================================
+        // 0. GEMINI API CONFIGURATION & DUAL-MODE KEY HELPER
+        // ==========================================
+        const apiKey = ""; // Environment preview key (otomatis terisi saat di preview Gemini)
+        const USER_API_KEY_STORAGE = 'shopee_aff_gemini_key';
+        const PREFS_STORAGE_KEY = 'shopee_aff_prefs_v2';
+
+        function getStoredUserApiKey() {
+            try {
+                return (localStorage.getItem(USER_API_KEY_STORAGE) || '').trim();
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function getEffectiveApiKey() {
+            const userKey = getStoredUserApiKey();
+            if (userKey) return userKey;
+            return (apiKey || '').trim();
+        }
+
+        function isPreviewEnvironmentWithAutoKey() {
+            // Di dalam preview Canvas Gemini, fetch dengan key kosong otomatis di-inject oleh proxy runtime
+            const host = window.location.hostname || '';
+            const isGithubOrExternal = host.includes('github.io') || host.includes('netlify.app') || host.includes('vercel.app') || host.includes('pages.dev') || window.location.protocol === 'file:';
+            return !isGithubOrExternal;
+        }
+
+        function updateAiStatusIndicator() {
+            const dot = document.getElementById('aiStatusDot');
+            const txt = document.getElementById('aiStatusText');
+            const btn = document.getElementById('aiStatusNavbarBadge');
+            const modalBadge = document.getElementById('settingsModalKeyBadge');
+
+            const userKey = getStoredUserApiKey();
+            const envKey = (apiKey || '').trim();
+
+            if (userKey) {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-xs shadow-emerald-300';
+                if (txt) txt.textContent = 'AI Aktif (Custom Key)';
+                if (btn) btn.className = 'inline-flex items-center gap-1.5 bg-emerald-900/40 hover:bg-emerald-900/60 text-emerald-100 font-bold px-3 py-2 rounded-xl border border-emerald-400/40 transition-all text-xs cursor-pointer';
+                if (modalBadge) {
+                    modalBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                    modalBadge.textContent = '✓ API Key Tersimpan di Browser';
+                }
+            } else if (envKey || isPreviewEnvironmentWithAutoKey()) {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-300';
+                if (txt) txt.textContent = 'AI Aktif';
+                if (btn) btn.className = 'inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white font-bold px-3 py-2 rounded-xl border border-white/25 transition-all text-xs cursor-pointer';
+                if (modalBadge) {
+                    modalBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800';
+                    modalBadge.textContent = 'Mode Preview Aktif (Bisa Set Custom Key)';
+                }
+            } else {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-yellow-300 animate-pulse';
+                if (txt) txt.textContent = 'Mode Offline / Set API Key';
+                if (btn) btn.className = 'inline-flex items-center gap-1.5 bg-amber-400/25 hover:bg-amber-400/40 text-yellow-100 font-extrabold px-3 py-2 rounded-xl border border-yellow-300/60 transition-all text-xs cursor-pointer';
+                if (modalBadge) {
+                    modalBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                    modalBadge.textContent = 'Belum Ada API Key (Mode Offline Cerdas)';
+                }
+            }
+        }
+
+        async function callGeminiJSON(systemPrompt, userQuery, responseSchema, useGoogleSearch = false) {
+            const activeKey = getEffectiveApiKey();
+            // Jika di-host di GitHub Pages dan user belum mengisi API Key, langsung lempar error cepat agar fallback instan jalan tanpa menunggu retry lama
+            if (!activeKey && !isPreviewEnvironmentWithAutoKey()) {
+                throw new Error("NO_API_KEY_CONFIGURED");
+            }
+
+            // Menggunakan gemini-2.5-flash ketika memakai API Key publik user dari Google AI Studio untuk kompatibilitas terbaik di GitHub Pages, atau gemini-3-flash-preview saat di environment preview
+            const modelName = getStoredUserApiKey() ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${activeKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema
+                }
+            };
+            if (useGoogleSearch) {
+                payload.tools = [{ "google_search": {} }];
+            }
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error("Empty Gemini response");
+                    return JSON.parse(text);
+                } catch (err) {
+                    if (attempt === delays.length) throw err;
+                    await new Promise(r => setTimeout(r, delays[attempt]));
+                }
+            }
+        }
+
+        // ==========================================
+        // 2. INISIALISASI & LOCAL STORAGE (PRODUK + PREFERENSI)
+        // ==========================================
+        function loadPreferences() {
+            try {
+                const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+                if (raw) {
+                    const prefs = JSON.parse(raw);
+                    if (typeof prefs.targetMonthlySales === 'number' && prefs.targetMonthlySales >= 5) {
+                        targetMonthlySales = prefs.targetMonthlySales;
+                        const slider = document.getElementById('targetSalesSlider');
+                        const badge = document.getElementById('targetSalesBadge');
+                        if (slider) slider.value = targetMonthlySales;
+                        if (badge) badge.textContent = `${targetMonthlySales} pcs/bln`;
+                    }
+                    if (typeof prefs.applyCap === 'boolean') {
+                        const cb = document.getElementById('applyCapCheckbox');
+                        if (cb) cb.checked = prefs.applyCap;
+                    }
+                    if (prefs.viewMode === 'cards' || prefs.viewMode === 'table') {
+                        viewMode = prefs.viewMode;
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal memuat preferensi:', e);
+            }
+        }
+
+        function savePreferences() {
+            try {
+                const applyCap = document.getElementById('applyCapCheckbox')?.checked ?? true;
+                localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
+                    targetMonthlySales,
+                    applyCap,
+                    viewMode
+                }));
+            } catch (e) {
+                console.warn('Gagal menyimpan preferensi:', e);
+            }
+        }
+
+        function handleToggleCap() {
+            savePreferences();
+            renderAll();
+        }
+
+        function loadProducts() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        products = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal membaca localStorage:', e);
+            }
+            products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        }
+
+        function saveProductsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+            } catch (e) {
+                console.warn('Gagal menyimpan ke localStorage:', e);
+            }
+        }
+
+        function formatRp(num) {
+            return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+        }
+
+        function formatNumber(num) {
+            return Math.round(num).toLocaleString('id-ID');
+        }
+
+        function copyTextToClipboard(text, label = 'Konten') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(`✅ ${label} berhasil disalin ke clipboard!`);
+            } catch (err) {
+                showToast('Gagal menyalin teks.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success'
+                ? 'bg-slate-900 text-white border-emerald-500'
+                : 'bg-red-600 text-white border-red-300';
+            toast.className = `${bgClass} border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function getShopeeUrl(product) {
+            if (product.shopeeUrl && product.shopeeUrl.trim().startsWith('http')) {
+                return product.shopeeUrl.trim();
+            }
+            return `https://shopee.co.id/search?keyword=${encodeURIComponent(product.name)}`;
+        }
+
+        // ==========================================
+        // 3. KALKULASI KOMISI, SKOR HOT, & SKOR CUAN
+        // ==========================================
+        function calculateMetrics(product, applyRegularCap = true) {
+            const price = Number(product.price) || 0;
+            const regPct = Number(product.regCommPct) || 0;
+            const xtraPct = Number(product.xtraCommPct) || 0;
+            const sales = Number(product.monthlySales) || 0;
+            const rating = Number(product.rating) || 0;
+
+            let regRp = price * (regPct / 100);
+            let isCapped = false;
+            if (applyRegularCap && regRp > 10000) {
+                regRp = 10000;
+                isCapped = true;
+            }
+
+            const xtraRp = price * (xtraPct / 100);
+            const totalCommRp = regRp + xtraRp;
+            const totalNominalPct = regPct + xtraPct;
+            const effectivePct = price > 0 ? (totalCommRp / price) * 100 : 0;
+
+            // Skor Hot (0 - 100)
+            let salesScore = 0;
+            if (sales > 0) {
+                salesScore = Math.min(60, (Math.log10(sales + 1) / Math.log10(25000)) * 60);
+            }
+            const ratingScore = Math.max(0, Math.min(25, ((rating - 3.5) / 1.5) * 25));
+
+            let shopScore = 5;
+            if (product.shopType === 'Shopee Mall') shopScore = 15;
+            else if (product.shopType === 'Star+') shopScore = 13;
+            else if (product.shopType === 'Star') shopScore = 11;
+
+            const hotScore = Math.round(salesScore + ratingScore + shopScore);
+
+            let hotLabel = 'Kurang Laris';
+            let hotBadgeClass = 'bg-slate-100 text-slate-600';
+            if (hotScore >= 85) {
+                hotLabel = 'Viral / Super Hot 🔥';
+                hotBadgeClass = 'bg-red-100 text-red-700 border border-red-200';
+            } else if (hotScore >= 70) {
+                hotLabel = 'Laris Manis ⚡';
+                hotBadgeClass = 'bg-orange-100 text-orange-700 border border-orange-200';
+            } else if (hotScore >= 50) {
+                hotLabel = 'Cukup Diminati 👍';
+                hotBadgeClass = 'bg-amber-50 text-amber-700 border border-amber-200';
+            }
+
+            return {
+                ...product,
+                regRp,
+                xtraRp,
+                isCapped,
+                totalCommRp,
+                totalNominalPct,
+                effectivePct,
+                hotScore,
+                hotLabel,
+                hotBadgeClass
+            };
+        }
+
+        function getAnalyzedProducts() {
+            const applyCap = document.getElementById('applyCapCheckbox').checked;
+            const prelim = products.map(p => calculateMetrics(p, applyCap));
+            const maxCommRp = Math.max(...prelim.map(p => p.totalCommRp), 1);
+
+            return prelim.map(item => {
+                const benchmarkCommScore = Math.min(100, (Math.log10(item.totalCommRp + 1) / Math.log10(75000)) * 100);
+                const relativeCommScore = (item.totalCommRp / maxCommRp) * 100;
+                const commNormScore = (benchmarkCommScore * 0.55) + (relativeCommScore * 0.45);
+
+                const synergyBonus = (commNormScore * item.hotScore) / 100;
+                const rawCuan = (commNormScore * 0.42) + (item.hotScore * 0.38) + (synergyBonus * 0.20);
+                const cuanScore = Math.min(99, Math.max(1, Math.round(rawCuan)));
+                const estimatedDirectMonthlyRp = item.totalCommRp * targetMonthlySales;
+
+                return {
+                    ...item,
+                    cuanScore,
+                    estimatedDirectMonthlyRp
+                };
+            });
+        }
+
+        // ==========================================
+        // 4. SMART SHOPEE PRODUCT GETTER (AI + URL PARSER + CATALOG)
+        // ==========================================
+        function handleQuickShopeeAction() {
+            const raw = (document.getElementById('quickShopeeInput').value || '').trim();
+            if (!raw) {
+                openShopeeGetterModal('search');
+                return;
+            }
+
+            const looksLikeUrlOrShare = raw.includes('shopee.co.id') || raw.includes('shp.ee') || /Rp\s?[\d.,]+/i.test(raw);
+            if (looksLikeUrlOrShare) {
+                openShopeeGetterModal('link');
+                document.getElementById('shopeeLinkTextarea').value = raw;
+                extractProductFromShopeeLink();
+            } else {
+                openShopeeGetterModal('search');
+                document.getElementById('aiShopeeSearchQuery').value = raw;
+                searchShopeeWithAI();
+            }
+        }
+
+        function openShopeeGetterModal(defaultTab = 'search') {
+            const modal = document.getElementById('shopeeGetterModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            switchGetterTab(defaultTab);
+            renderBuiltInCatalog();
+            lucide.createIcons();
+        }
+
+        function closeShopeeGetterModal() {
+            const modal = document.getElementById('shopeeGetterModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchGetterTab(tab) {
+            const tabs = ['search', 'link', 'catalog'];
+            tabs.forEach(t => {
+                const btn = document.getElementById('tabGetter' + t.charAt(0).toUpperCase() + t.slice(1));
+                const panel = document.getElementById('panelGetter' + t.charAt(0).toUpperCase() + t.slice(1));
+                if (t === tab) {
+                    btn.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-shopee-500 text-shopee-600 bg-white whitespace-nowrap flex items-center gap-1.5';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function quickKeywordSearch(kw) {
+            document.getElementById('aiShopeeSearchQuery').value = kw;
+            searchShopeeWithAI();
+        }
+
+        // Metode A: Live AI Search Shopee Products
+        async function searchShopeeWithAI() {
+            const query = (document.getElementById('aiShopeeSearchQuery').value || '').trim();
+            if (!query) {
+                showToast('Masukkan kata kunci produk Shopee terlebih dahulu.', 'error');
+                return;
+            }
+
+            const area = document.getElementById('aiSearchResultsArea');
+            const btn = document.getElementById('btnRunAiSearch');
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Mencari di Shopee...</span>`;
+            lucide.createIcons();
+
+            area.innerHTML = `
+                <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-8 text-center animate-pulse-subtle">
+                    <div class="w-10 h-10 rounded-full bg-shopee-500 text-white flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="sparkles" class="w-5 h-5 animate-spin"></i>
+                    </div>
+                    <h4 class="text-sm font-bold text-shopee-900">Sedang meriset produk "${escapeHtml(query)}" populer di Shopee Indonesia...</h4>
+                    <p class="text-xs text-shopee-700 mt-1">Mengambil estimasi harga pasar, penjualan bulanan, status toko Mall/Star+, dan rata-rata Komisi Xtra.</p>
+                </div>
+            `;
+            lucide.createIcons();
+
+            const systemPrompt = `Anda adalah analis riset produk Shopee Affiliate Indonesia. Berikan 5 produk nyata dan populer yang dijual di Shopee Indonesia sesuai kata kunci pencarian user. Pastikan harga dalam Rupiah realistis sesuai pasar Shopee Indonesia saat ini, nama brand/seri spesifik, rating realistis (4.7 - 4.9), penjualan bulanan realistis, tipe toko ("Shopee Mall", "Star+", atau "Star"), persentase Komisi Reguler Shopee Affiliate (antara 3 sampai 8), dan Komisi Xtra (antara 5 sampai 18), serta 1 kalimat singkat keunggulan utama produk untuk bahan konten affiliate.`;
+
+            const schema = {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        name: { type: "STRING" },
+                        category: { type: "STRING", enum: ["Skincare & Beauty", "Fashion & Outfit", "Elektronik & Gadget", "Rumah Tangga", "Ibu & Bayi", "Kesehatan", "Makanan & Minuman", "Lainnya"] },
+                        price: { type: "NUMBER" },
+                        shopType: { type: "STRING", enum: ["Shopee Mall", "Star+", "Star"] },
+                        regCommPct: { type: "NUMBER" },
+                        xtraCommPct: { type: "NUMBER" },
+                        monthlySales: { type: "NUMBER" },
+                        rating: { type: "NUMBER" },
+                        highlight: { type: "STRING" }
+                    },
+                    required: ["name", "category", "price", "shopType", "regCommPct", "xtraCommPct", "monthlySales", "rating", "highlight"]
+                }
+            };
+
+            try {
+                const items = await callGeminiJSON(
+                    systemPrompt,
+                    `Cari 5 produk Shopee Indonesia terpopuler & potensi komisi tinggi untuk kata kunci: "${query}"`,
+                    schema,
+                    true
+                );
+
+                lastAiSearchResults = items.map((it, idx) => ({
+                    ...it,
+                    tempId: 'ai_' + Date.now() + '_' + idx,
+                    shopeeUrl: `https://shopee.co.id/search?keyword=${encodeURIComponent(it.name)}`
+                }));
+
+                renderAiSearchResults();
+            } catch (err) {
+                if (err && err.message === 'NO_API_KEY_CONFIGURED') {
+                    showToast('💡 Mode Offline: Isi Gemini API Key di menu ⚙️ agar pencarian AI lebih akurat!', 'success');
+                }
+                // Fallback cerdas jika koneksi API terkendala atau API Key belum diisi di GitHub Pages
+                const fallbackList = BUILTIN_XTRA_CATALOG.filter(c =>
+                    c.name.toLowerCase().includes(query.toLowerCase()) ||
+                    c.category.toLowerCase().includes(query.toLowerCase()) ||
+                    (c.highlight && c.highlight.toLowerCase().includes(query.toLowerCase()))
+                );
+                const listToUse = fallbackList.length > 0 ? fallbackList : [
+                    {
+                        name: `${query} Official Original Best Seller Shopee Mall`,
+                        category: 'Lainnya',
+                        price: 149000,
+                        shopType: 'Shopee Mall',
+                        regCommPct: 5,
+                        xtraCommPct: 12,
+                        monthlySales: 6400,
+                        rating: 4.9,
+                        highlight: `Produk ${query} original bergaransi resmi dengan tingkat konversi tinggi di Shopee Mall.`
+                    },
+                    {
+                        name: `${query} Pro Series Value Edition Komisi Xtra`,
+                        category: 'Lainnya',
+                        price: 89000,
+                        shopType: 'Star+',
+                        regCommPct: 5,
+                        xtraCommPct: 15,
+                        monthlySales: 12500,
+                        rating: 4.8,
+                        highlight: `Harga psikologis di bawah Rp100.000 paling mudah impulse buying lewat video pendek.`
+                    },
+                    {
+                        name: `${query} Premium Bundle Upgrade High Ticket`,
+                        category: 'Lainnya',
+                        price: 299000,
+                        shopType: 'Shopee Mall',
+                        regCommPct: 5,
+                        xtraCommPct: 11,
+                        monthlySales: 2900,
+                        rating: 4.9,
+                        highlight: `Paket lengkap dengan komisi Rupiah per pcs jauh lebih tebal untuk maksimalkan cuan.`
+                    }
+                ];
+                lastAiSearchResults = listToUse.map((it, idx) => ({
+                    ...it,
+                    tempId: 'fb_' + Date.now() + '_' + idx,
+                    shopeeUrl: `https://shopee.co.id/search?keyword=${encodeURIComponent(it.name)}`
+                }));
+                renderAiSearchResults();
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="search" class="w-4 h-4"></i><span>Cari Produk Shopee</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        function renderAiSearchResults() {
+            const area = document.getElementById('aiSearchResultsArea');
+            if (!lastAiSearchResults.length) return;
+
+            const applyCap = document.getElementById('applyCapCheckbox').checked;
+            const cards = lastAiSearchResults.map((item, index) => {
+                const m = calculateMetrics(item, applyCap);
+                const alreadyAdded = products.some(p => p.name.toLowerCase() === item.name.toLowerCase());
+
+                return `
+                <div class="bg-white border border-slate-200 hover:border-shopee-400 rounded-xl p-4 shadow-xs transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5 flex-grow">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${getShopBadgeHTML(item.shopType)}
+                            <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md border border-amber-200">KOMISI XTRA ${item.xtraCommPct}%</span>
+                            <span class="text-[11px] text-slate-400">${escapeHtml(item.category)}</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-slate-800">${escapeHtml(item.name)}</h4>
+                        <p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(item.highlight || '')}</p>
+                        <div class="flex flex-wrap items-center gap-3 pt-1 text-xs">
+                            <span class="font-bold text-slate-800">${formatRp(item.price)}</span>
+                            <span class="text-emerald-700 font-extrabold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Komisi: ${formatRp(m.totalCommRp)}/pcs</span>
+                            <span class="text-slate-600">🔥 ${formatNumber(item.monthlySales)} terjual/bln</span>
+                            <span class="text-amber-600 font-semibold">⭐ ${Number(item.rating).toFixed(1)}</span>
+                        </div>
+                    </div>
+                    <div class="flex sm:flex-col items-stretch sm:items-end gap-2 shrink-0">
+                        <button onclick="addFromAiSearch(${index})" ${alreadyAdded ? 'disabled' : ''} class="flex-grow sm:flex-grow-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition ${alreadyAdded ? 'bg-emerald-100 text-emerald-700 cursor-default' : 'bg-shopee-500 hover:bg-shopee-600 text-white shadow-xs'}">
+                            <i data-lucide="${alreadyAdded ? 'check' : 'plus'}" class="w-3.5 h-3.5"></i>
+                            <span>${alreadyAdded ? 'Sudah Masuk' : '+ Bandingkan'}</span>
+                        </button>
+                        <a href="${escapeHtml(item.shopeeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-shopee-600 bg-slate-100 hover:bg-orange-50 transition">
+                            <span>Cek di Shopee</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            area.innerHTML = `
+                <div class="flex items-center justify-between text-xs text-slate-500 pb-1">
+                    <span>Ditemukan <strong>${lastAiSearchResults.length} produk relevan</strong> dari ekosistem Shopee:</span>
+                    <button onclick="addAllAiResults()" class="font-bold text-shopee-600 hover:underline">+ Masukkan Semua ke Perbandingan</button>
+                </div>
+                <div class="space-y-2.5">${cards}</div>
+            `;
+            lucide.createIcons();
+        }
+
+        function addFromAiSearch(index) {
+            const item = lastAiSearchResults[index];
+            if (!item) return;
+            const newProd = {
+                id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                name: item.name,
+                category: item.category || 'Lainnya',
+                price: Number(item.price) || 100000,
+                regCommPct: Number(item.regCommPct) || 5,
+                xtraCommPct: Number(item.xtraCommPct) || 10,
+                monthlySales: Number(item.monthlySales) || 1500,
+                rating: Number(item.rating) || 4.8,
+                shopType: item.shopType || 'Shopee Mall',
+                highlight: item.highlight || '',
+                shopeeUrl: item.shopeeUrl || `https://shopee.co.id/search?keyword=${encodeURIComponent(item.name)}`
+            };
+            products.unshift(newProd);
+            saveProductsToStorage();
+            renderAll();
+            renderAiSearchResults();
+            showToast(`"${newProd.name}" ditambahkan ke perbandingan!`);
+        }
+
+        function addAllAiResults() {
+            let addedCount = 0;
+            lastAiSearchResults.forEach(item => {
+                const exists = products.some(p => p.name.toLowerCase() === item.name.toLowerCase());
+                if (!exists) {
+                    products.unshift({
+                        id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+                        name: item.name,
+                        category: item.category || 'Lainnya',
+                        price: Number(item.price) || 100000,
+                        regCommPct: Number(item.regCommPct) || 5,
+                        xtraCommPct: Number(item.xtraCommPct) || 10,
+                        monthlySales: Number(item.monthlySales) || 1500,
+                        rating: Number(item.rating) || 4.8,
+                        shopType: item.shopType || 'Shopee Mall',
+                        highlight: item.highlight || '',
+                        shopeeUrl: item.shopeeUrl
+                    });
+                    addedCount++;
+                }
+            });
+            saveProductsToStorage();
+            renderAll();
+            renderAiSearchResults();
+            showToast(`${addedCount} produk berhasil dimasukkan ke daftar perbandingan!`);
+        }
+
+        // Metode B: Ekstrak Link Produk Shopee / Teks Share Aplikasi Shopee
+        function fillSampleShopeeShareText() {
+            document.getElementById('shopeeLinkTextarea').value =
+                'Cek Somethinc Copy Paste Breathable Mesh Cushion SPF 33 PA++ dengan harga Rp185.000. Dapatkan di Shopee sekarang! https://shopee.co.id/Somethinc-Copy-Paste-Breathable-Mesh-Cushion-SPF-33-PA-i.15283910.781920391';
+        }
+
+        function parseRawShopeeInputLocally(rawText) {
+            let extractedUrl = '';
+            const urlMatch = rawText.match(/https?:\/\/[^\s]+/i);
+            if (urlMatch) extractedUrl = urlMatch[0];
+
+            // Cek Harga Rp dari teks share Shopee (contoh: Rp185.000 atau Rp 185,000)
+            let extractedPrice = 0;
+            const priceMatch = rawText.match(/Rp\s?([\d.]+(?:,\d+)?)/i);
+            if (priceMatch) {
+                const digits = priceMatch[1].replace(/\./g, '').split(',')[0];
+                extractedPrice = Number(digits) || 0;
+            }
+
+            // Cek Nama Produk dari format "Cek [Nama] dengan harga..." atau dari URL slug Shopee "...shopee.co.id/Nama-Produk-i.shopid.itemid"
+            let extractedName = '';
+            const shareTitleMatch = rawText.match(/Cek\s+(.+?)\s+dengan\s+harga/i);
+            if (shareTitleMatch) {
+                extractedName = shareTitleMatch[1].trim();
+            } else if (extractedUrl.includes('shopee.co.id/')) {
+                try {
+                    const u = new URL(extractedUrl);
+                    let path = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+                    // Hapus suffix -i.12345.67890
+                    path = path.replace(/-i\.\d+\.\d+.*$/i, '');
+                    if (path && !path.startsWith('product/') && !path.startsWith('universal-link')) {
+                        extractedName = path.replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+                    }
+                } catch (e) {}
+            }
+
+            return { extractedUrl, extractedPrice, extractedName };
+        }
+
+        async function extractProductFromShopeeLink() {
+            const raw = (document.getElementById('shopeeLinkTextarea').value || '').trim();
+            if (!raw) {
+                showToast('Paste link atau teks share Shopee terlebih dahulu.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btnExtractLink');
+            const statusBox = document.getElementById('linkExtractionStatus');
+            const local = parseRawShopeeInputLocally(raw);
+
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Mengekstrak Info Shopee...</span>`;
+            statusBox.classList.remove('hidden');
+            statusBox.innerHTML = `
+                <div class="bg-orange-50 border border-orange-200 rounded-xl p-3.5 text-xs text-shopee-800 flex items-center gap-2.5">
+                    <i data-lucide="sparkles" class="w-4 h-4 animate-spin shrink-0"></i>
+                    <span>Mengekstrak slug URL Shopee & melengkapi estimasi metrik Komisi Xtra dengan AI...</span>
+                </div>
+            `;
+            lucide.createIcons();
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    name: { type: "STRING" },
+                    category: { type: "STRING", enum: ["Skincare & Beauty", "Fashion & Outfit", "Elektronik & Gadget", "Rumah Tangga", "Ibu & Bayi", "Kesehatan", "Makanan & Minuman", "Lainnya"] },
+                    price: { type: "NUMBER" },
+                    shopType: { type: "STRING", enum: ["Shopee Mall", "Star+", "Star", "Normal"] },
+                    regCommPct: { type: "NUMBER" },
+                    xtraCommPct: { type: "NUMBER" },
+                    monthlySales: { type: "NUMBER" },
+                    rating: { type: "NUMBER" },
+                    highlight: { type: "STRING" }
+                },
+                required: ["name", "category", "price", "shopType", "regCommPct", "xtraCommPct", "monthlySales", "rating", "highlight"]
+            };
+
+            let finalData = {
+                name: local.extractedName || 'Produk Shopee Pilihan',
+                category: 'Lainnya',
+                price: local.extractedPrice || 125000,
+                shopType: 'Shopee Mall',
+                regCommPct: 5,
+                xtraCommPct: 10,
+                monthlySales: 3500,
+                rating: 4.8,
+                highlight: 'Produk populer Shopee dengan rating positif & potensi konversi tinggi.',
+                shopeeUrl: local.extractedUrl || ''
+            };
+
+            try {
+                const aiEnriched = await callGeminiJSON(
+                    `Anda adalah asisten ekstraksi data produk Shopee Affiliate Indonesia. Dari URL atau teks share Shopee yang diberikan user, ekstrak nama produk yang rapi, tentukan kategori yang paling pas, estimasi harga pasar Rupiah (gunakan harga dari teks user jika sudah tertulis), tipe toko paling umum untuk produk tersebut di Shopee, estimasi penjualan bulanan, rating, persentase Komisi Reguler (4-8%) dan Komisi Xtra (6-15%), serta 1 kalimat keunggulan produk.`,
+                    `Teks/URL Shopee dari user: "${raw}". Nama terdeteksi: "${local.extractedName}". Harga terdeteksi: "${local.extractedPrice}".`,
+                    schema,
+                    true
+                );
+                finalData = {
+                    ...finalData,
+                    ...aiEnriched,
+                    price: local.extractedPrice > 0 ? local.extractedPrice : (aiEnriched.price || 125000),
+                    shopeeUrl: local.extractedUrl || `https://shopee.co.id/search?keyword=${encodeURIComponent(aiEnriched.name)}`
+                };
+            } catch (e) {
+                // Gunakan hasil ekstraksi regex lokal jika offline/timeout
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="wand-2" class="w-4 h-4"></i><span>Ekstrak & Lengkapi Data Produk</span>`;
+                statusBox.classList.add('hidden');
+                document.getElementById('quickShopeeInput').value = '';
+                closeShopeeGetterModal();
+                openProductModalWithPrefill(finalData);
+                showToast('Data produk Shopee berhasil diekstrak! Silakan cek & simpan.');
+            }
+        }
+
+        // Metode C: Built-in Katalog Komisi Xtra
+        function renderBuiltInCatalog() {
+            const catFilter = document.getElementById('catalogCatFilter').value;
+            const grid = document.getElementById('builtInCatalogGrid');
+            const applyCap = document.getElementById('applyCapCheckbox').checked;
+
+            const list = BUILTIN_XTRA_CATALOG.filter(item => catFilter === 'ALL' || item.category === catFilter);
+
+            grid.innerHTML = list.map((item, idx) => {
+                const m = calculateMetrics(item, applyCap);
+                const exists = products.some(p => p.name.toLowerCase().trim() === item.name.toLowerCase().trim());
+                const realIdx = BUILTIN_XTRA_CATALOG.indexOf(item);
+
+                return `
+                <div class="bg-slate-50 hover:bg-orange-50/40 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between gap-3 transition">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <div class="flex items-center gap-1.5">
+                                ${getShopBadgeHTML(item.shopType)}
+                                <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded">XTRA ${item.xtraCommPct}%</span>
+                            </div>
+                            <span class="text-[11px] font-bold text-emerald-700">${formatRp(m.totalCommRp)}/pcs</span>
+                        </div>
+                        <h4 class="font-bold text-xs sm:text-sm text-slate-800 line-clamp-2">${escapeHtml(item.name)}</h4>
+                        <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHtml(item.highlight)}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+                        <div class="text-xs">
+                            <span class="font-bold text-slate-800">${formatRp(item.price)}</span>
+                            <span class="text-slate-400 mx-1">&bull;</span>
+                            <span class="text-[11px] text-slate-600">${formatNumber(item.monthlySales)}/bln</span>
+                        </div>
+                        <button onclick="addCatalogItem(${realIdx})" ${exists ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${exists ? 'bg-emerald-100 text-emerald-700' : 'bg-shopee-500 hover:bg-shopee-600 text-white'}">
+                            ${exists ? '✓ Terdaftar' : '+ Bandingkan'}
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function addCatalogItem(idx) {
+            const item = BUILTIN_XTRA_CATALOG[idx];
+            if (!item) return;
+            products.unshift({
+                ...item,
+                id: 'p_' + Date.now() + '_' + idx,
+                shopeeUrl: `https://shopee.co.id/search?keyword=${encodeURIComponent(item.name)}`
+            });
+            saveProductsToStorage();
+            renderAll();
+            renderBuiltInCatalog();
+            showToast(`"${item.name.trim()}" ditambahkan ke perbandingan!`);
+        }
+
+        // ==========================================
+        // 5. GENERATOR IDE KONTEN VIRAL MULTI-PLATFORM
+        // ==========================================
+        function openContentModalForProduct(productId) {
+            activeContentMode = 'single';
+            activeContentProductId = productId;
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+
+            document.getElementById('contentModalModeBadge').textContent = 'Single Produk';
+            document.getElementById('contentModalModeBadge').className = 'bg-yellow-300 text-slate-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase';
+            document.getElementById('contentModalSubtitle').textContent = `Produk: ${prod.name} (${formatRp(prod.price)})`;
+            document.getElementById('battleSelectorBox').classList.add('hidden');
+
+            const angleSel = document.getElementById('contentAngleSelect');
+            if (angleSel.value === 'battle_versus') angleSel.value = 'racun_jujur';
+
+            const modal = document.getElementById('contentGeneratorModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            generateInstantContentPreview();
+            lucide.createIcons();
+        }
+
+        function openBattleContentModal() {
+            if (products.length < 2) {
+                showToast('Tambahkan minimal 2 produk di daftar perbandingan untuk membuat Konten Battle!', 'error');
+                return;
+            }
+            activeContentMode = 'battle';
+            const analyzed = getAnalyzedProducts().sort((a, b) => b.cuanScore - a.cuanScore);
+            selectedBattleIds = analyzed.slice(0, Math.min(3, analyzed.length)).map(p => p.id);
+
+            document.getElementById('contentModalModeBadge').textContent = '⚔️ Mode Battle Produk';
+            document.getElementById('contentModalModeBadge').className = 'bg-shopee-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase';
+            document.getElementById('contentModalSubtitle').textContent = 'Konten komparasi "Mending Beli Mana?" — konversi klik tertinggi di TikTok, X, & Threads!';
+            document.getElementById('battleSelectorBox').classList.remove('hidden');
+            document.getElementById('contentAngleSelect').value = 'battle_versus';
+
+            renderBattleCheckboxes();
+
+            const modal = document.getElementById('contentGeneratorModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            generateInstantContentPreview();
+            lucide.createIcons();
+        }
+
+        function renderBattleCheckboxes() {
+            const box = document.getElementById('battleCheckboxes');
+            box.innerHTML = products.map(p => {
+                const checked = selectedBattleIds.includes(p.id);
+                return `
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition ${checked ? 'bg-shopee-500 text-white border-shopee-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-orange-50'}">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleBattleProduct('${p.id}')" class="hidden">
+                    <span class="truncate max-w-[180px]">${escapeHtml(p.name)}</span>
+                </label>
+                `;
+            }).join('');
+        }
+
+        function toggleBattleProduct(id) {
+            if (selectedBattleIds.includes(id)) {
+                if (selectedBattleIds.length <= 2) {
+                    showToast('Minimal pilih 2 produk untuk Konten Battle.', 'error');
+                    return;
+                }
+                selectedBattleIds = selectedBattleIds.filter(x => x !== id);
+            } else {
+                if (selectedBattleIds.length >= 3) {
+                    showToast('Maksimal 3 produk agar konten Battle tetap padat & engaging.', 'error');
+                    return;
+                }
+                selectedBattleIds.push(id);
+            }
+            renderBattleCheckboxes();
+            generateInstantContentPreview();
+        }
+
+        function closeContentModal() {
+            const modal = document.getElementById('contentGeneratorModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchPlatformTab(plat) {
+            activePlatformTab = plat;
+            ['tiktok', 'twitter', 'threads', 'wa'].forEach(p => {
+                const btn = document.getElementById('platTab_' + p);
+                if (p === plat) {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 bg-slate-900 text-white shadow-xs whitespace-nowrap';
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap';
+                }
+            });
+            renderContentOutput();
+        }
+
+        // Instant Smart Content Builder (Langsung muncul 0ms tanpa menunggu loading)
+        function generateInstantContentPreview() {
+            const angle = document.getElementById('contentAngleSelect').value;
+            const customLink = (document.getElementById('affiliateCustomLink').value || '').trim();
+            const analyzed = getAnalyzedProducts();
+
+            if (activeContentMode === 'battle' || angle === 'battle_versus') {
+                const battleProds = analyzed.filter(p => selectedBattleIds.includes(p.id));
+                const list = battleProds.length >= 2 ? battleProds : analyzed.slice(0, 2);
+                currentGeneratedContent = buildBattleTemplates(list, customLink);
+            } else {
+                const prod = analyzed.find(p => p.id === activeContentProductId) || analyzed[0];
+                if (!prod) return;
+                currentGeneratedContent = buildSingleProductTemplates(prod, angle, customLink);
+            }
+            renderContentOutput();
+        }
+
+        function buildSingleProductTemplates(prod, angle, customLink) {
+            const linkPlaceholder = customLink || getShopeeUrl(prod);
+            const priceText = formatRp(prod.price);
+            const salesText = formatNumber(prod.monthlySales);
+            const usp = prod.highlight || `Kualitas juara di kategori ${prod.category}, rating ⭐${prod.rating} dari ribuan pembeli asli`;
+            const shortName = prod.name.split(' ').slice(0, 5).join(' ');
+
+            let hookTikTok = `Jujur nyesel banget kenapa baru tahu ${shortName} ini sekarang, padahal di Shopee udah laku ${salesText} pcs sebulan!`;
+            let angleIntroX = `RACUN SHOPEE VALID ⭐${prod.rating}!\n\nBuat yang lagi nyari ${prod.category.toLowerCase()} di harga ${priceText}-an, plis jangan salah beli. Ini alasan kenapa ${shortName} laku ${salesText}+ pcs/bulan 👇🧵`;
+            let threadsPost = `Jujur nyesel baru checkout sekarang 😭\n\nKemarin sempet ragu mau beli ${shortName} karena lewat FYP mulu. Pas barangnya nyampe dengan harga cuma ${priceText}, ternyata beneran sebagus itu dong: ${usp.toLowerCase()}.\n\nBarang Shopee di bawah ${formatRp(Math.ceil(prod.price / 50000) * 50000 + 50000)} paling worth it versi kalian apa? 👇`;
+
+            if (angle === 'pas_problem') {
+                hookTikTok = `Stop buang-buang duit beli ${prod.category.toLowerCase()} yang ujung-ujungnya nggak kepake! Mending langsung ke ${shortName} ini aja.`;
+                angleIntroX = `Sering zonk pas beli ${prod.category.toLowerCase()} online? Sama, dulu aku juga gitu sampai nemu ${shortName} di ${prod.shopType} ini 👇🧵`;
+                threadsPost = `Capek banget gonta-ganti ${prod.category.toLowerCase()} tapi hasilnya zonk terus 😩\n\nUntung kemarin dikasih tahu temen buat nyobain ${shortName} (${priceText}). Langsung beres masalah karena ${usp.toLowerCase()}.\n\nAda yang udah pake produk ini juga belum? Awet berapa lama di kalian?`;
+            } else if (angle === 'fomo_promo') {
+                hookTikTok = `Hah?! Seriusan ${shortName} di ${prod.shopType} harganya cuma ${priceText}?! Pantesan tiap bulan rebutan sampe laku ${salesText} pcs!`;
+                angleIntroX = `ALERT HARGA CAKEP DI SHOPEE 🚨\n\n${prod.name} lagi di angka ${priceText} aja di ${prod.shopType}! Rating ⭐${prod.rating} & udah terjual ${salesText}/bulan. Cek detailnya sebelum balik harga normal 👇🧵`;
+                threadsPost = `Kadang suka heran sama harga Shopee kalau lagi promo voucher 🤯\n\nMasa ${shortName} kualitas ${prod.shopType} gini dapet di harga ${priceText} doang?! Mana ratingnya ⭐${prod.rating} lagi.\n\nYang keranjangnya udah penuh tapi belum checkout, mending sikat mumpung stok masih aman deh.`;
+            } else if (angle === 'unboxing_asmr') {
+                hookTikTok = `Unboxing paket Shopee paling memuaskan minggu ini! Cek detail ${shortName} harga ${priceText} yang lagi viral banget.`;
+                angleIntroX = `UNBOXING PAKET SHOPEE ⭐${prod.rating} 📦✨\n\nBaru mendarat: ${prod.name} (${priceText}). First impression langsung kelihatan kenapa produk ini laris ${salesText} pcs/bulan 👇🧵`;
+                threadsPost = `Paket Shopee paling bikin happy minggu ini baru aja mendarat 📦✨\n\nAbis unboxing ${shortName}. Ekspektasi biasa aja karena harganya ${priceText}, eh realitanya malah melebihi ekspektasi: ${usp.toLowerCase()}.\n\nKalian tim langsung buka paket depan kurir atau bikin video unboxing dulu nih?`;
+            }
+
+            return {
+                tiktok: {
+                    hook: hookTikTok,
+                    onScreenText: `Laku ${salesText}/bln di Shopee! 🔥\n${shortName} cuma ${priceText}? Worth it gak?`,
+                    storyboard: `• Detik 0-3 (Hook): Tunjukkan produk close-up / ekspresi kaget sambil pegang produk.\n• Detik 4-10 (Demo/Bukti): Perlihatkan fitur utama (${usp}).\n• Detik 11-18 (Social Proof): Tampilkan bukti toko ${prod.shopType} & rating ⭐${prod.rating} (${salesText}+ terjual/bulan).\n• Detik 19-25 (CTA): Arahkan jari ke Keranjang Oranye/Kuning kiri bawah mumpung ada voucher diskon.`,
+                    voiceover: `"${hookTikTok} Awalnya aku kira cuma gimmick marketing, tapi pas aku coba sendiri, lihat deh: ${usp}. Pantesan aja ratingnya tembus ${prod.rating} bintang di ${prod.shopType}! Dengan harga ${priceText}, ini sih beneran best deal banget. Mumpung stok dan vouchernya masih ada, buruan cek harga promonya di keranjang kuning atau link di bio sekarang sebelum kehabisan!"`,
+                    hashtags: `#RacunShopee #ShopeeAffiliate #SpillBarangShopee #${prod.category.replace(/[^a-zA-Z]/g, '')} #ShopeeHaul #KomisiXtra`
+                },
+                twitter: {
+                    thread: [
+                        `${angleIntroX}`,
+                        `1/ Kenapa ${shortName} ini layak masuk wishlist?\n\n✅ ${usp}\n✅ Toko berstatus ${prod.shopType} (jaminan ori & aman)\n✅ Rating tinggi ⭐${prod.rating}/5.0\n✅ Terbukti laris ${salesText}+ pcs per bulan`,
+                        `2/ Soal harga vs kualitas:\nDi kelas harga ${priceText}, susah banget nyari pesaing yang fiturnya seimbang kayak gini. Cocok banget buat pemakaian harian maupun kado.`,
+                        `3/ Link beli resmi di Shopee (${prod.shopType}) biar nggak salah toko KW:\n👉 ${linkPlaceholder}\n\nJangan lupa klaim voucher gratis ongkir & cashback sebelum checkout ya! Save/Bookmark dulu thread ini biar gampang nyarinya nanti 🔖 #RacunShopee`
+                    ],
+                    singleTweet: `Racun Shopee paling worth it minggu ini: ${prod.name}!\n\n✨ ${usp}\n⭐ Rating ${prod.rating} (${salesText}+ terjual/bln)\n🏷️ Harga: ${priceText} (${prod.shopType})\n\nCek promo & voucher di sini 👇\n${linkPlaceholder}\n\n#RacunShopee #SpillShopee`
+                },
+                threads: {
+                    mainPost: threadsPost,
+                    firstReply: `Buat yang nanyain link belinya biar nggak nyasar ke toko abal-abal, aku checkout di toko ${prod.shopType} yang ini ya (rating ⭐${prod.rating}):\n👉 ${linkPlaceholder}`
+                },
+                wa: {
+                    broadcast: `🔥 *RACUN SHOPEE BEST DEAL HARI INI!* 🔥\n\n*${prod.name}*\n🏪 Status Toko: *${prod.shopType}* (⭐ ${prod.rating})\n📦 Laris: *${salesText}+ terjual/bulan*\n\n✨ *Kenapa Wajib Punya:*\n• ${usp}\n• Harga ramah kantong, kualitas sudah teruji ribuan review pembeli!\n\n💰 Harga Promo: *${priceText}*\n🛒 *Checkout & Klaim Voucher di sini:*\n${linkPlaceholder}\n\n_Buruan amankan sebelum stok promo habis ya!_`
+                }
+            };
+        }
+
+        function buildBattleTemplates(list, customLink) {
+            const pA = list[0];
+            const pB = list[1];
+            const pC = list[2];
+            const names = list.map(p => p.name.split(' ').slice(0, 4).join(' ')).join(' vs ');
+            const winner = [...list].sort((a, b) => b.cuanScore - a.cuanScore)[0];
+
+            const linkListText = list.map((p, i) => `🔗 ${i + 1}. ${p.name.split(' ').slice(0, 5).join(' ')} (${formatRp(p.price)}):\n${customLink || getShopeeUrl(p)}`).join('\n\n');
+
+            return {
+                tiktok: {
+                    hook: `Battle jujur ${names}! Sama-sama viral di Shopee, tapi mending checkout yang mana biar nggak nyesel?`,
+                    onScreenText: `BATTLE VIRAL SHOPEE ⚔️\n${names}\nTonton sampe habis sebelum checkout!`,
+                    storyboard: `• Detik 0-4: Pegang/tampilkan produk berdampingan (${names}).\n• Detik 5-12: Bahas Kandidat 1 (${pA.name.split(' ').slice(0, 4).join(' ')} - ${formatRp(pA.price)}): unggul di ${pA.highlight || 'harga & fitur'}.\n• Detik 13-20: Bahas Kandidat 2 (${pB.name.split(' ').slice(0, 4).join(' ')} - ${formatRp(pB.price)}): laris ${formatNumber(pB.monthlySales)}/bln, unggul di ${pB.highlight || 'performa'}.${pC ? `\n• Detik 21-26: Bahas Kandidat 3 (${pC.name.split(' ').slice(0, 4).join(' ')} - ${formatRp(pC.price)}).` : ''}\n• Ending & CTA: Sebutkan kesimpulan sesuai budget penonton & arahkan klik keranjang kuning!`,
+                    voiceover: `"Bingung pilih antara ${names}? Sini aku bandingin jujur! Kalau budget kamu sekitar ${formatRp(pA.price)}, pilih yang pertama karena ${pA.highlight || 'fiturnya udah lengkap banget'}. Tapi kalau kamu cari yang ${pB.price < pA.price ? 'lebih hemat' : 'spesifikasinya beda'} di harga ${formatRp(pB.price)}, yang kedua ini udah terjual ${formatNumber(pB.monthlySales)} pcs sebulan! Kalau aku pribadi paling rekomendasiin ${winner.name.split(' ').slice(0, 4).join(' ')}. Semua link toko resminya udah aku taruh di keranjang kuning, tinggal pilih sesuai budget kamu!"`,
+                    hashtags: `#BattleProduk #RacunShopee #MendingMana #ReviewJujur #ShopeeAffiliate #SpillShopee`
+                },
+                twitter: {
+                    thread: [
+                        `BATTLE RACUN SHOPEE: MENDING MANA? ⚔️🔥\n\n${names}\n\nBuat yang masih galau mau checkout yang mana di keranjang Shopee, ini perbandingan jujur harga, kelebihan & link toko resminya 👇🧵`,
+                        `1️⃣ Kandidat Pertama: ${pA.name}\n💰 Harga: ${formatRp(pA.price)} (${pA.shopType})\n⭐ Rating: ${pA.rating} | Terjual: ${formatNumber(pA.monthlySales)}/bln\n✨ Keunggulan: ${pA.highlight || 'Sangat populer & kualitas terjamin'}`,
+                        `2️⃣ Kandidat Kedua: ${pB.name}\n💰 Harga: ${formatRp(pB.price)} (${pB.shopType})\n⭐ Rating: ${pB.rating} | Terjual: ${formatNumber(pB.monthlySales)}/bln\n✨ Keunggulan: ${pB.highlight || 'Pilihan favorit dengan review positif'}` + (pC ? `\n\n3️⃣ Kandidat Ketiga: ${pC.name} (${formatRp(pC.price)} - ⭐${pC.rating})` : ''),
+                        `🏆 KESIMPULAN & LINK BELI ORI:\nPaling balance & recommended jatuh ke: *${winner.name.split(' ').slice(0, 5).join(' ')}*!\n\n${linkListText}\n\nSave dulu thread ini biar nggak hilang pas gajian! #RacunShopee`
+                    ],
+                    singleTweet: `Battle Shopee: ${names} ⚔️\n\n• ${pA.name.split(' ').slice(0, 4).join(' ')}: ${formatRp(pA.price)} (⭐${pA.rating})\n• ${pB.name.split(' ').slice(0, 4).join(' ')}: ${formatRp(pB.price)} (⭐${pB.rating})\n\nPemenang paling worth it: ${winner.name.split(' ').slice(0, 4).join(' ')}!\nLink resmi 👇\n${linkListText}`
+                },
+                threads: {
+                    mainPost: `Tolong bantu pilih atau share pengalaman kalian dong 🙏\n\nLagi bandingin ${names} di Shopee:\n1. ${pA.name.split(' ').slice(0, 5).join(' ')} (${formatRp(pA.price)} - laku ${formatNumber(pA.monthlySales)}/bln)\n2. ${pB.name.split(' ').slice(0, 5).join(' ')} (${formatRp(pB.price)} - laku ${formatNumber(pB.monthlySales)}/bln)${pC ? `\n3. ${pC.name.split(' ').slice(0, 5).join(' ')} (${formatRp(pC.price)})` : ''}\n\nKalau lihat spek & review sih aku condong ke ${winner.name.split(' ').slice(0, 4).join(' ')}. Di sini ada yang udah punya salah satunya? Lebih awet mana? 👇`,
+                    firstReply: `Buat yang pengen intip spek lengkap & harga voucher masing-masing di toko resminya, ini link Shopee-nya ya:\n\n${linkListText}`
+                },
+                wa: {
+                    broadcast: `⚔️ *BATTLE PRODUK VIRAL SHOPEE: PILIH SESUAI BUDGET!* ⚔️\n\n1️⃣ *${pA.name}*\n💰 ${formatRp(pA.price)} | ⭐ ${pA.rating} (${pA.shopType})\n✅ ${pA.highlight || 'Best seller terpercaya'}\n\n2️⃣ *${pB.name}*\n💰 ${formatRp(pB.price)} | ⭐ ${pB.rating} (${pB.shopType})\n✅ ${pB.highlight || 'Kualitas unggulan'}\n${pC ? `\n3️⃣ *${pC.name}* — ${formatRp(pC.price)} (⭐${pC.rating})\n` : ''}\n🏆 *Rekomendasi Paling Worth It:* ${winner.name.split(' ').slice(0, 5).join(' ')}\n\n🛒 *Link Checkout Resmi Shopee:*\n${linkListText}`
+                }
+            };
+        }
+
+        // AI Content Variation Generator (Gemini API)
+        async function generateAIContentForProduct() {
+            const btn = document.getElementById('btnAiRegenerateContent');
+            const angle = document.getElementById('contentAngleSelect').value;
+            const customLink = (document.getElementById('affiliateCustomLink').value || '').trim();
+            const analyzed = getAnalyzedProducts();
+
+            let promptContext = '';
+            if (activeContentMode === 'battle' || angle === 'battle_versus') {
+                const list = analyzed.filter(p => selectedBattleIds.includes(p.id));
+                const battleProds = list.length >= 2 ? list : analyzed.slice(0, 2);
+                promptContext = `Mode: KONTEN BATTLE PERBANDINGAN PRODUK SHOPEE.\nDaftar Produk:\n` + battleProds.map((p, i) =>
+                    `${i + 1}. ${p.name} | Harga: ${formatRp(p.price)} | Toko: ${p.shopType} | Terjual: ${p.monthlySales}/bln | Rating: ${p.rating} | USP: ${p.highlight || p.category} | Link: ${customLink || getShopeeUrl(p)}`
+                ).join('\n');
+            } else {
+                const prod = analyzed.find(p => p.id === activeContentProductId) || analyzed[0];
+                if (!prod) return;
+                promptContext = `Mode: SINGLE PRODUK SHOPEE AFFILIATE.\nProduk: ${prod.name}\nKategori: ${prod.category}\nHarga: ${formatRp(prod.price)}\nStatus Toko: ${prod.shopType}\nPenjualan: ${prod.monthlySales} pcs/bulan\nRating: ${prod.rating}\nKeunggulan: ${prod.highlight || '-'}\nAngle Copywriting: ${angle}\nLink Affiliate: ${customLink || getShopeeUrl(prod)}`;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Meracik Copywriting...</span>`;
+            lucide.createIcons();
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    tiktok: {
+                        type: "OBJECT",
+                        properties: {
+                            hook: { type: "STRING" },
+                            onScreenText: { type: "STRING" },
+                            storyboard: { type: "STRING" },
+                            voiceover: { type: "STRING" },
+                            hashtags: { type: "STRING" }
+                        },
+                        required: ["hook", "onScreenText", "storyboard", "voiceover", "hashtags"]
+                    },
+                    twitter: {
+                        type: "OBJECT",
+                        properties: {
+                            thread: { type: "ARRAY", items: { type: "STRING" } },
+                            singleTweet: { type: "STRING" }
+                        },
+                        required: ["thread", "singleTweet"]
+                    },
+                    threads: {
+                        type: "OBJECT",
+                        properties: {
+                            mainPost: { type: "STRING" },
+                            firstReply: { type: "STRING" }
+                        },
+                        required: ["mainPost", "firstReply"]
+                    },
+                    wa: {
+                        type: "OBJECT",
+                        properties: {
+                            broadcast: { type: "STRING" }
+                        },
+                        required: ["broadcast"]
+                    }
+                },
+                required: ["tiktok", "twitter", "threads", "wa"]
+            };
+
+            try {
+                const result = await callGeminiJSON(
+                    `Anda adalah Top Kreator Shopee Affiliate Indonesia yang ahli membuat konten viral konversi tinggi di TikTok/Shopee Video, X (Twitter) Racun Shopee, Threads Indonesia, dan Grup Telegram/WA Racun Shopee. Gunakan bahasa Indonesia natural, luwes, tidak kaku seperti robot, persuasif, memancing penasaran & klik keranjang/link tanpa terdengar hard-selling berlebihan. Sertakan link produk yang diberikan pada bagian CTA.`,
+                    `Buatkan paket konten viral baru yang fresh & berbeda untuk:\n${promptContext}`,
+                    schema,
+                    false
+                );
+                currentGeneratedContent = result;
+                renderContentOutput();
+                showToast('✨ Variasi konten AI baru berhasil dibuat!');
+            } catch (err) {
+                if (err && err.message === 'NO_API_KEY_CONFIGURED') {
+                    showToast('Isi Gemini API Key di menu ⚙️ untuk variasi AI tanpa batas. Menampilkan template pintar!', 'error');
+                } else {
+                    showToast('Menggunakan variasi smart generator lokal.', 'error');
+                }
+                generateInstantContentPreview();
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-yellow-300"></i><span>AI Variasi Baru</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        function renderContentOutput() {
+            const container = document.getElementById('contentOutputContainer');
+            if (!currentGeneratedContent) return;
+
+            if (activePlatformTab === 'tiktok') {
+                const t = currentGeneratedContent.tiktok;
+                const fullScript = `HOOK 3 DETIK:\n${t.hook}\n\nTEKS DI LAYAR:\n${t.onScreenText}\n\nSTORYBOARD:\n${t.storyboard}\n\nVOICEOVER:\n${t.voiceover}\n\nHASHTAG:\n${t.hashtags}`;
+
+                container.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Paket Konten Video Pendek (15 - 30 Detik)</span>
+                        <button onclick='copyTextToClipboard(${JSON.stringify(fullScript)}, "Seluruh Skrip TikTok")' class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Semua Skrip
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-xl border border-rose-200 shadow-xs space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="bg-rose-100 text-rose-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">⚡ HOOK 3 DETIK PERTAMA</span>
+                                <button onclick='copyTextToClipboard(${JSON.stringify(t.hook)}, "Hook TikTok")' class="text-xs font-semibold text-slate-500 hover:text-shopee-600">Salin</button>
+                            </div>
+                            <p class="text-sm font-bold text-slate-800 leading-relaxed">${escapeHtml(t.hook)}</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-indigo-200 shadow-xs space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="bg-indigo-100 text-indigo-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">📱 TEKS DI LAYAR (ON-SCREEN)</span>
+                                <button onclick='copyTextToClipboard(${JSON.stringify(t.onScreenText)}, "Teks Layar")' class="text-xs font-semibold text-slate-500 hover:text-shopee-600">Salin</button>
+                            </div>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-700 whitespace-pre-line">${escapeHtml(t.onScreenText)}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-amber-100 text-amber-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🎬 VISUAL STORYBOARD SCENE-BY-SCENE</span>
+                            <button onclick='copyTextToClipboard(${JSON.stringify(t.storyboard)}, "Storyboard")' class="text-xs font-semibold text-slate-500 hover:text-shopee-600">Salin</button>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(t.storyboard)}</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-emerald-200 shadow-xs space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-emerald-100 text-emerald-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🎙️ NASKAH VOICEOVER SIAP BACA</span>
+                            <button onclick='copyTextToClipboard(${JSON.stringify(t.voiceover)}, "Voiceover")' class="text-xs font-semibold text-emerald-700 hover:underline">Salin VO</button>
+                        </div>
+                        <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(t.voiceover)}</p>
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-indigo-600 font-semibold">
+                            <span>${escapeHtml(t.hashtags)}</span>
+                            <button onclick='copyTextToClipboard(${JSON.stringify(t.hashtags)}, "Hashtags")' class="text-slate-500 hover:text-slate-800">Salin Tag</button>
+                        </div>
+                    </div>
+                `;
+            } else if (activePlatformTab === 'twitter') {
+                const x = currentGeneratedContent.twitter;
+                const fullThread = (x.thread || []).join('\n\n---\n\n');
+
+                const threadCards = (x.thread || []).map((tw, idx) => `
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-slate-900 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">Tweet #${idx + 1} ${idx === 0 ? '(Hook Pembuka)' : idx === x.thread.length - 1 ? '(CTA Link Affiliate)' : ''}</span>
+                            <button onclick='copyTextToClipboard(${JSON.stringify(tw)}, "Tweet #${idx + 1}")' class="inline-flex items-center gap-1 text-xs font-bold text-shopee-600 hover:underline">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Tweet
+                            </button>
+                        </div>
+                        <p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(tw)}</p>
+                    </div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Format Thread X / Twitter Racun Shopee</span>
+                        <button onclick='copyTextToClipboard(${JSON.stringify(fullThread)}, "Seluruh Thread X")' class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Seluruh Thread
+                        </button>
+                    </div>
+                    <div class="space-y-3">${threadCards}</div>
+                    <div class="bg-sky-50/70 p-4 rounded-xl border border-sky-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-sky-900">⚡ Opsi Single Tweet Singkat (1x Posting + Foto Produk):</span>
+                            <button onclick='copyTextToClipboard(${JSON.stringify(x.singleTweet)}, "Single Tweet")' class="text-xs font-bold text-sky-700 hover:underline">Salin Single Tweet</button>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-800 whitespace-pre-line">${escapeHtml(x.singleTweet)}</p>
+                    </div>
+                `;
+            } else if (activePlatformTab === 'threads') {
+                const th = currentGeneratedContent.threads;
+                container.innerHTML = `
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+                        <strong>Tips Algoritma Threads:</strong> Jangan taruh link Shopee di postingan utama agar jangkauan tidak turun! Posting cerita relatable di <strong>Post Utama</strong>, lalu taruh link affiliate Anda di <strong>Komentar/Reply Pertama</strong>.
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-slate-900 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🧵 POSTINGAN UTAMA THREADS (Pancing Diskusi & Reply)</span>
+                            <button onclick='copyTextToClipboard(${JSON.stringify(th.mainPost)}, "Post Utama Threads")' class="inline-flex items-center gap-1 text-xs font-bold text-shopee-600 hover:underline">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Post Utama
+                            </button>
+                        </div>
+                        <p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(th.mainPost)}</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-shopee-200 shadow-xs space-y-2.5 ml-4 sm:ml-8">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-orange-100 text-shopee-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">↳ REPLY PERTAMA (Tempat Taruh Link Shopee Anda)</span>
+                            <button onclick='copyTextToClipboard(${JSON.stringify(th.firstReply)}, "Reply Link Threads")' class="inline-flex items-center gap-1 text-xs font-bold text-shopee-600 hover:underline">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Reply Link
+                            </button>
+                        </div>
+                        <p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(th.firstReply)}</p>
+                    </div>
+                `;
+            } else if (activePlatformTab === 'wa') {
+                const w = currentGeneratedContent.wa;
+                container.innerHTML = `
+                    <div class="bg-white p-5 rounded-xl border border-emerald-200 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">💬 BROADCAST GRUP WA / CHANNEL TELEGRAM RACUN SHOPEE</span>
+                            <button onclick='copyTextToClipboard(${JSON.stringify(w.broadcast)}, "Broadcast WA/Telegram")' class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Pesan Broadcast
+                            </button>
+                        </div>
+                        <p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-emerald-50/40 p-4 rounded-xl border border-emerald-100">${escapeHtml(w.broadcast)}</p>
+                    </div>
+                `;
+            }
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 6. RENDERING PERBANDINGAN PRODUK UTAMA
+        // ==========================================
+        function updateTargetSales(val) {
+            targetMonthlySales = Number(val);
+            document.getElementById('targetSalesBadge').textContent = `${targetMonthlySales} pcs/bln`;
+            savePreferences();
+            renderAll();
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            const btnCards = document.getElementById('btnViewCards');
+            const btnTable = document.getElementById('btnViewTable');
+
+            if (mode === 'cards') {
+                btnCards.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-shopee-600 shadow-sm';
+                btnTable.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+            } else {
+                btnTable.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-shopee-600 shadow-sm';
+                btnCards.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+            }
+            savePreferences();
+            renderAll();
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            const btnCards = document.getElementById('btnViewCards');
+            const btnTable = document.getElementById('btnViewTable');
+
+            if (mode === 'cards') {
+                btnCards.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-shopee-600 shadow-sm';
+                btnTable.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+            } else {
+                btnTable.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-shopee-600 shadow-sm';
+                btnCards.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+            }
+            renderAll();
+        }
+
+        function getShopBadgeHTML(shopType) {
+            if (shopType === 'Shopee Mall') {
+                return `<span class="inline-flex items-center gap-1 bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md tracking-wide">MALL</span>`;
+            } else if (shopType === 'Star+') {
+                return `<span class="inline-flex items-center gap-1 bg-shopee-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md tracking-wide">STAR+</span>`;
+            } else if (shopType === 'Star') {
+                return `<span class="inline-flex items-center gap-1 bg-orange-400 text-white text-[10px] font-bold px-2 py-0.5 rounded-md tracking-wide">STAR</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 bg-slate-200 text-slate-700 text-[10px] font-semibold px-2 py-0.5 rounded-md">Reguler</span>`;
+        }
+
+        function renderWinnerHighlights(allAnalyzed) {
+            const container = document.getElementById('winnerHighlights');
+            const combinedEl = document.getElementById('combinedMonthlyBadge');
+
+            if (allAnalyzed.length === 0) {
+                container.innerHTML = '';
+                if (combinedEl) combinedEl.textContent = 'Rp 0';
+                return;
+            }
+
+            const totalCombined = allAnalyzed.reduce((acc, p) => acc + p.estimatedDirectMonthlyRp, 0);
+            if (combinedEl) combinedEl.textContent = formatRp(totalCombined);
+
+            const bestCuan = [...allAnalyzed].sort((a, b) => b.cuanScore - a.cuanScore || b.totalCommRp - a.totalCommRp)[0];
+            const bestComm = [...allAnalyzed].sort((a, b) => b.totalCommRp - a.totalCommRp)[0];
+            const bestHot = [...allAnalyzed].sort((a, b) => b.hotScore - a.hotScore || b.monthlySales - a.monthlySales)[0];
+
+            container.innerHTML = `
+                <!-- 1. Rekomendasi Utama (Paling Cuan) -->
+                <div class="bg-gradient-to-br from-shopee-600 to-orange-500 rounded-2xl p-5 text-white shadow-lg shadow-shopee-500/15 relative overflow-hidden flex flex-col justify-between">
+                    <div class="absolute -right-4 -bottom-4 opacity-15 pointer-events-none">
+                        <i data-lucide="trophy" class="w-28 h-28"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="bg-yellow-300 text-shopee-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider inline-flex items-center gap-1">
+                                🏆 Rekomendasi Paling Cuan
+                            </span>
+                            <span class="text-xs font-bold bg-white/20 px-2 py-0.5 rounded-lg">Skor ${bestCuan.cuanScore}/100</span>
+                        </div>
+                        <h3 class="font-extrabold text-base sm:text-lg leading-snug line-clamp-2 mt-1">${escapeHtml(bestCuan.name)}</h3>
+                        <p class="text-xs text-orange-100 mt-1">Titik manis terbaik: komisi besar & sangat mudah terjual.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-xs">
+                        <div>
+                            <span class="text-orange-100 block">Komisi / pcs</span>
+                            <span class="font-extrabold text-base text-yellow-200">${formatRp(bestCuan.totalCommRp)}</span>
+                        </div>
+                        <button onclick="openContentModalForProduct('${bestCuan.id}')" class="bg-white text-shopee-600 hover:bg-yellow-200 hover:text-shopee-900 font-extrabold px-3 py-1.5 rounded-xl shadow-xs transition inline-flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Buat Konten
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Komisi Rupiah Terbesar -->
+                <div class="bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                                💰 Komisi/Item Terbesar
+                            </span>
+                            <span class="text-xs font-bold text-emerald-600">${bestComm.effectivePct.toFixed(1)}% Efektif</span>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-base sm:text-lg leading-snug line-clamp-2 mt-1">${escapeHtml(bestComm.name)}</h3>
+                        <p class="text-xs text-slate-500 mt-1">Harga Produk: ${formatRp(bestComm.price)}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <div>
+                            <span class="text-slate-400 block">Dapat Komisi / 1 Pcs</span>
+                            <span class="font-extrabold text-base text-emerald-600">${formatRp(bestComm.totalCommRp)}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-slate-400 block">Jika Laku ${targetMonthlySales} pcs</span>
+                            <span class="font-bold text-sm text-slate-800">${formatRp(bestComm.estimatedDirectMonthlyRp)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Produk Paling Hot (Terlaris) -->
+                <div class="bg-white rounded-2xl p-5 border border-orange-200 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="bg-orange-100 text-shopee-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                                🔥 Produk Paling Hot (Terlaris)
+                            </span>
+                            <span class="text-xs font-bold text-shopee-600">Hot ${bestHot.hotScore}/100</span>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-base sm:text-lg leading-snug line-clamp-2 mt-1">${escapeHtml(bestHot.name)}</h3>
+                        <p class="text-xs text-slate-500 mt-1">Paling cepat konversi & dipercaya pembeli Shopee.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <div>
+                            <span class="text-slate-400 block">Penjualan Bulanan</span>
+                            <span class="font-extrabold text-base text-shopee-600">${formatNumber(bestHot.monthlySales)} pcs</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-slate-400 block">Rating & Komisi</span>
+                            <span class="font-bold text-sm text-slate-800">⭐ ${bestHot.rating} &bull; ${formatRp(bestHot.totalCommRp)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAll() {
+            const allAnalyzed = getAnalyzedProducts();
+            renderWinnerHighlights(allAnalyzed);
+
+            const searchQ = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+            const shopFilter = document.getElementById('filterShopType').value;
+            const sortBy = document.getElementById('sortBySelect').value;
+
+            let filtered = allAnalyzed.filter(item => {
+                const matchSearch = item.name.toLowerCase().includes(searchQ) || item.category.toLowerCase().includes(searchQ);
+                const matchShop = shopFilter === 'ALL' || item.shopType === shopFilter;
+                return matchSearch && matchShop;
+            });
+
+            filtered.sort((a, b) => {
+                if (sortBy === 'cuanScore') return b.cuanScore - a.cuanScore || b.totalCommRp - a.totalCommRp;
+                if (sortBy === 'commissionRp') return b.totalCommRp - a.totalCommRp;
+                if (sortBy === 'hotScore') return b.hotScore - a.hotScore || b.monthlySales - a.monthlySales;
+                if (sortBy === 'commissionPct') return b.effectivePct - a.effectivePct;
+                if (sortBy === 'monthlySales') return b.monthlySales - a.monthlySales;
+                if (sortBy === 'priceAsc') return a.price - b.price;
+                return 0;
+            });
+
+            const container = document.getElementById('comparisonContainer');
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-12 text-center border border-slate-200">
+                        <div class="w-14 h-14 bg-orange-50 text-shopee-500 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="shopping-bag" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-700">Belum ada produk yang cocok</h3>
+                        <p class="text-xs text-slate-500 mt-1 mb-4">Ambil produk langsung dari Shopee dengan pencarian AI atau katalog Komisi Xtra.</p>
+                        <button onclick="openShopeeGetterModal('search')" class="inline-flex items-center gap-2 bg-shopee-500 hover:bg-shopee-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i> Ambil Produk dari Shopee
+                        </button>
+                    </div>
+                `;
+            } else if (viewMode === 'cards') {
+                renderCardsView(filtered, container, allAnalyzed);
+            } else {
+                renderTableView(filtered, container, allAnalyzed);
+            }
+
+            renderVisualBars(filtered);
+            lucide.createIcons();
+        }
+
+        function renderCardsView(items, container, allAnalyzed) {
+            const topCuanId = [...allAnalyzed].sort((a, b) => b.cuanScore - a.cuanScore)[0]?.id;
+
+            const cardsHTML = items.map((item, idx) => {
+                const isTopWinner = item.id === topCuanId;
+                const borderClass = isTopWinner
+                    ? 'border-2 border-shopee-500 ring-4 ring-shopee-500/10'
+                    : 'border border-slate-200 hover:border-orange-300';
+                const sUrl = getShopeeUrl(item);
+
+                return `
+                <div class="bg-white rounded-2xl ${borderClass} shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
+                    <div>
+                        <!-- Card Top Bar -->
+                        <div class="px-5 pt-4 pb-3 flex items-start justify-between gap-2 border-b border-slate-100">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="bg-slate-900 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-lg">#${idx + 1}</span>
+                                ${getShopBadgeHTML(item.shopType)}
+                                ${item.xtraCommPct > 0 ? `<span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md border border-amber-300/70">XTRA ${item.xtraCommPct}%</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <a href="${escapeHtml(sUrl)}" target="_blank" rel="noopener noreferrer" class="p-1.5 text-slate-400 hover:text-shopee-600 hover:bg-orange-50 rounded-lg transition" title="Buka di Shopee">
+                                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                                </a>
+                                <button onclick="openProductModal('${item.id}')" class="p-1.5 text-slate-400 hover:text-shopee-600 hover:bg-orange-50 rounded-lg transition" title="Edit Produk">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteProduct('${item.id}')" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus Produk">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Product Title & Price -->
+                        <div class="px-5 py-3.5">
+                            ${isTopWinner ? `<div class="text-[11px] font-extrabold text-shopee-600 mb-1 flex items-center gap-1">🏆 PILIHAN PALING CUAN UNTUK DIPROMOSIKAN</div>` : `<div class="text-[11px] font-medium text-slate-400 mb-1">${escapeHtml(item.category)}</div>`}
+                            <h3 class="font-bold text-slate-800 text-base leading-snug line-clamp-2 min-h-[2.75rem]">${escapeHtml(item.name)}</h3>
+                            ${item.highlight ? `<p class="text-[11px] text-slate-500 mt-1 line-clamp-1">${escapeHtml(item.highlight)}</p>` : ''}
+                            <div class="mt-2.5 flex items-baseline justify-between">
+                                <span class="text-sm font-extrabold text-slate-800">${formatRp(item.price)}</span>
+                                <span class="text-xs font-semibold text-amber-600 flex items-center gap-1">
+                                    ⭐ ${item.rating.toFixed(1)} <span class="text-slate-300">|</span> <span class="text-slate-600">${formatNumber(item.monthlySales)}/bln</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Highlight Komisi Box -->
+                        <div class="mx-5 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-emerald-800">Komisi Bersih / Item</span>
+                                <span class="text-[11px] font-bold bg-emerald-200/70 text-emerald-900 px-2 py-0.5 rounded-full">
+                                    Efektif ${item.effectivePct.toFixed(1)}%
+                                </span>
+                            </div>
+                            <div class="text-2xl font-extrabold text-emerald-700 mt-0.5">
+                                ${formatRp(item.totalCommRp)}
+                            </div>
+                            <div class="mt-2 pt-2 border-t border-emerald-200/60 flex items-center justify-between text-[11px] text-emerald-800">
+                                <span>Reg ${item.regCommPct}%: <strong>${formatRp(item.regRp)}</strong> ${item.isCapped ? '<span class="text-amber-700 font-bold">(Cap 10rb)</span>' : ''}</span>
+                                <span>Xtra ${item.xtraCommPct}%: <strong>${formatRp(item.xtraRp)}</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- Scores Indicators -->
+                        <div class="px-5 py-3.5 space-y-2.5">
+                            <div>
+                                <div class="flex items-center justify-between text-xs mb-1">
+                                    <span class="font-semibold text-slate-600">Skor Hot (Kelarisan)</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.hotBadgeClass}">${item.hotLabel} (${item.hotScore})</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-amber-400 to-shopee-500 rounded-full transition-all duration-500" style="width: ${item.hotScore}%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between text-xs mb-1">
+                                    <span class="font-semibold text-slate-600">Skor Potensi Cuan</span>
+                                    <span class="font-extrabold text-shopee-600">${item.cuanScore} / 100</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-shopee-500 to-emerald-500 rounded-full transition-all duration-500" style="width: ${item.cuanScore}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons & Estimasi Bulanan Footer -->
+                    <div class="bg-slate-50 px-5 py-3 border-t border-slate-100 space-y-2.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-500">Est. Cuan (${targetMonthlySales} pcs/bln):</span>
+                            <span class="text-sm font-extrabold text-slate-800">${formatRp(item.estimatedDirectMonthlyRp)}</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-2">
+                            <button onclick="openContentModalForProduct('${item.id}')" class="col-span-3 inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold py-2 px-3 rounded-xl shadow-xs transition active:scale-95">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-yellow-300"></i>
+                                <span>Ide Konten Viral</span>
+                            </button>
+                            <a href="${escapeHtml(sUrl)}" target="_blank" rel="noopener noreferrer" class="col-span-2 inline-flex items-center justify-center gap-1 bg-orange-100 hover:bg-orange-200 text-shopee-700 text-xs font-bold py-2 px-2.5 rounded-xl transition">
+                                <span>Shopee</span>
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${cardsHTML}</div>`;
+        }
+
+        function renderTableView(items, container, allAnalyzed) {
+            const topCuanId = [...allAnalyzed].sort((a, b) => b.cuanScore - a.cuanScore)[0]?.id;
+
+            const rowsHTML = items.map((item, idx) => {
+                const isWinner = item.id === topCuanId;
+                const sUrl = getShopeeUrl(item);
+                return `
+                <tr class="${isWinner ? 'bg-orange-50/50' : 'hover:bg-slate-50'} transition-colors border-b border-slate-100 last:border-none">
+                    <td class="px-4 py-3.5 text-xs font-bold text-slate-500">#${idx + 1}</td>
+                    <td class="px-4 py-3.5 min-w-[230px]">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            ${getShopBadgeHTML(item.shopType)}
+                            <span class="text-[11px] text-slate-400">${escapeHtml(item.category)}</span>
+                            ${isWinner ? '<span class="bg-shopee-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">🏆 TOP CUAN</span>' : ''}
+                        </div>
+                        <div class="font-bold text-sm text-slate-800">${escapeHtml(item.name)}</div>
+                    </td>
+                    <td class="px-4 py-3.5 text-sm font-semibold text-slate-700 whitespace-nowrap">${formatRp(item.price)}</td>
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                        <div class="text-xs text-slate-600">Reg ${item.regCommPct}% + <strong class="text-shopee-600">Xtra ${item.xtraCommPct}%</strong></div>
+                        <div class="text-[11px] text-slate-400">Efektif: ${item.effectivePct.toFixed(1)}% ${item.isCapped ? '(Cap 10rb)' : ''}</div>
+                    </td>
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                        <span class="text-sm font-extrabold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">${formatRp(item.totalCommRp)}</span>
+                    </td>
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                        <div class="text-xs font-bold text-slate-700">${formatNumber(item.monthlySales)} pcs/bln</div>
+                        <div class="text-[11px] text-amber-600 font-medium">⭐ ${item.rating.toFixed(1)} &bull; Hot ${item.hotScore}/100</div>
+                    </td>
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1 font-extrabold text-sm text-shopee-600">
+                            <span>${item.cuanScore}</span>
+                            <span class="text-xs font-normal text-slate-400">/100</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3.5 whitespace-nowrap text-sm font-bold text-slate-800">${formatRp(item.estimatedDirectMonthlyRp)}</td>
+                    <td class="px-4 py-3.5 whitespace-nowrap text-right">
+                        <div class="inline-flex items-center gap-1">
+                            <button onclick="openContentModalForProduct('${item.id}')" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition inline-flex items-center gap-1" title="Buat Ide Konten">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Konten
+                            </button>
+                            <a href="${escapeHtml(sUrl)}" target="_blank" rel="noopener noreferrer" class="p-1.5 text-slate-500 hover:text-shopee-600 hover:bg-orange-50 rounded-lg transition" title="Buka di Shopee">
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </a>
+                            <button onclick="openProductModal('${item.id}')" class="p-1.5 text-slate-500 hover:text-shopee-600 hover:bg-orange-50 rounded-lg transition" title="Edit">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteProduct('${item.id}')" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="px-4 py-3.5">#</th>
+                                    <th class="px-4 py-3.5">Produk & Toko</th>
+                                    <th class="px-4 py-3.5">Harga</th>
+                                    <th class="px-4 py-3.5">Rincian %</th>
+                                    <th class="px-4 py-3.5">Komisi / Pcs</th>
+                                    <th class="px-4 py-3.5">Kelarisan (Hot)</th>
+                                    <th class="px-4 py-3.5">Skor Cuan</th>
+                                    <th class="px-4 py-3.5">Est. ${targetMonthlySales} Pcs/Bln</th>
+                                    <th class="px-4 py-3.5 text-right">Aksi & Konten</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHTML}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderVisualBars(items) {
+            const container = document.getElementById('visualBarsContainer');
+            if (items.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada data produk untuk ditampilkan.</p>`;
+                return;
+            }
+
+            const maxComm = Math.max(...items.map(i => i.totalCommRp), 1);
+
+            container.innerHTML = items.map(item => {
+                const commWidth = Math.max(4, Math.round((item.totalCommRp / maxComm) * 100));
+                const hotWidth = Math.max(4, item.hotScore);
+
+                return `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-xs sm:text-sm text-slate-800">${escapeHtml(item.name)}</span>
+                            ${getShopBadgeHTML(item.shopType)}
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-extrabold text-shopee-600">Skor Cuan: ${item.cuanScore}/100</span>
+                            <button onclick="openContentModalForProduct('${item.id}')" class="text-[11px] font-bold text-indigo-600 hover:underline">+ Buat Konten</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-[11px] font-semibold mb-1">
+                                <span class="text-slate-500">Komisi per Item</span>
+                                <span class="text-emerald-700 font-bold">${formatRp(item.totalCommRp)} (${item.effectivePct.toFixed(1)}%)</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: ${commWidth}%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] font-semibold mb-1">
+                                <span class="text-slate-500">Skor Hot (${formatNumber(item.monthlySales)} terjual/bln)</span>
+                                <span class="text-shopee-600 font-bold">${item.hotScore} / 100</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-shopee-500 rounded-full transition-all duration-500" style="width: ${hotWidth}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 7. CRUD PRODUK & MODAL HANDLERS
+        // ==========================================
+        function openProductModal(editId = null) {
+            const modal = document.getElementById('productModal');
+            const titleEl = document.getElementById('modalTitle');
+            const form = document.getElementById('productForm');
+
+            if (editId) {
+                const prod = products.find(p => p.id === editId);
+                if (!prod) return;
+                titleEl.innerHTML = `<i data-lucide="pencil" class="w-5 h-5"></i><span>Edit Produk Affiliate</span>`;
+                document.getElementById('productId').value = prod.id;
+                document.getElementById('prodName').value = prod.name;
+                document.getElementById('prodCategory').value = prod.category;
+                document.getElementById('prodPrice').value = prod.price;
+                document.getElementById('prodShopType').value = prod.shopType;
+                document.getElementById('prodRegComm').value = prod.regCommPct;
+                document.getElementById('prodXtraComm').value = prod.xtraCommPct;
+                document.getElementById('prodSales').value = prod.monthlySales;
+                document.getElementById('prodRating').value = prod.rating;
+                document.getElementById('prodHighlight').value = prod.highlight || '';
+                document.getElementById('prodUrl').value = prod.shopeeUrl || '';
+            } else {
+                titleEl.innerHTML = `<i data-lucide="package-plus" class="w-5 h-5"></i><span>Tambah Produk Affiliate Manual</span>`;
+                form.reset();
+                document.getElementById('productId').value = '';
+                document.getElementById('prodRegComm').value = 5;
+                document.getElementById('prodXtraComm').value = 10;
+                document.getElementById('prodRating').value = 4.8;
+                document.getElementById('prodShopType').value = 'Shopee Mall';
+                document.getElementById('prodHighlight').value = '';
+                document.getElementById('prodUrl').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            updateModalLivePreview();
+            lucide.createIcons();
+        }
+
+        function openProductModalWithPrefill(data) {
+            openProductModal(null);
+            document.getElementById('modalTitle').innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i><span>Hasil Ekstrak Produk Shopee</span>`;
+            document.getElementById('prodName').value = data.name || '';
+            document.getElementById('prodCategory').value = data.category || 'Lainnya';
+            document.getElementById('prodPrice').value = Math.round(Number(data.price) || 100000);
+            document.getElementById('prodShopType').value = data.shopType || 'Shopee Mall';
+            document.getElementById('prodRegComm').value = Number(data.regCommPct) || 5;
+            document.getElementById('prodXtraComm').value = Number(data.xtraCommPct) || 10;
+            document.getElementById('prodSales').value = Math.round(Number(data.monthlySales) || 2000);
+            document.getElementById('prodRating').value = Number(data.rating) || 4.8;
+            document.getElementById('prodHighlight').value = data.highlight || '';
+            document.getElementById('prodUrl').value = data.shopeeUrl || '';
+            updateModalLivePreview();
+            lucide.createIcons();
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('productModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateModalLivePreview() {
+            const tempProd = {
+                id: 'temp',
+                name: document.getElementById('prodName').value || 'Preview',
+                category: document.getElementById('prodCategory').value,
+                price: Number(document.getElementById('prodPrice').value) || 0,
+                shopType: document.getElementById('prodShopType').value,
+                regCommPct: Number(document.getElementById('prodRegComm').value) || 0,
+                xtraCommPct: Number(document.getElementById('prodXtraComm').value) || 0,
+                monthlySales: Number(document.getElementById('prodSales').value) || 0,
+                rating: Number(document.getElementById('prodRating').value) || 4.8
+            };
+
+            const applyCap = document.getElementById('applyCapCheckbox').checked;
+            const metrics = calculateMetrics(tempProd, applyCap);
+
+            document.getElementById('modalPreviewCommRp').textContent = formatRp(metrics.totalCommRp);
+            document.getElementById('modalPreviewCommPct').textContent = `(Efektif ${metrics.effectivePct.toFixed(1)}%${metrics.isCapped ? ' • Reg Cap 10rb' : ''})`;
+            document.getElementById('modalPreviewHot').textContent = `${metrics.hotScore} / 100`;
+        }
+
+        function handleSaveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('productId').value;
+            const nameVal = document.getElementById('prodName').value.trim();
+            const urlVal = document.getElementById('prodUrl').value.trim();
+
+            const newProd = {
+                id: id || 'p_' + Date.now(),
+                name: nameVal,
+                category: document.getElementById('prodCategory').value,
+                price: Number(document.getElementById('prodPrice').value) || 0,
+                shopType: document.getElementById('prodShopType').value,
+                regCommPct: Number(document.getElementById('prodRegComm').value) || 0,
+                xtraCommPct: Number(document.getElementById('prodXtraComm').value) || 0,
+                monthlySales: Number(document.getElementById('prodSales').value) || 0,
+                rating: Math.min(5, Math.max(1, Number(document.getElementById('prodRating').value) || 4.8)),
+                highlight: document.getElementById('prodHighlight').value.trim(),
+                shopeeUrl: urlVal || `https://shopee.co.id/search?keyword=${encodeURIComponent(nameVal)}`
+            };
+
+            if (id) {
+                const index = products.findIndex(p => p.id === id);
+                if (index !== -1) products[index] = newProd;
+                showToast('Produk berhasil diperbarui!');
+            } else {
+                products.unshift(newProd);
+                showToast('Produk berhasil disimpan ke perbandingan!');
+            }
+
+            saveProductsToStorage();
+            closeProductModal();
+            renderAll();
+        }
+
+        function deleteProduct(id) {
+            const target = products.find(p => p.id === id);
+            if (!target) return;
+            products = products.filter(p => p.id !== id);
+            saveProductsToStorage();
+            renderAll();
+            showToast(`"${target.name}" dihapus dari daftar.`);
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetData() {
+            products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+            saveProductsToStorage();
+            closeResetModal();
+            renderAll();
+            showToast('Data contoh Shopee Affiliate berhasil dipulihkan!');
+        }
+
+        // ==========================================
+        // 8. MODAL PENGATURAN API KEY & BACKUP JSON (GITHUB PAGES READY)
+        // ==========================================
+        function openSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            const input = document.getElementById('geminiApiKeyInput');
+            const countEl = document.getElementById('settingsProductCount');
+            const testBox = document.getElementById('apiTestResultBox');
+
+            if (input) {
+                input.value = getStoredUserApiKey();
+                input.type = 'password';
+            }
+            const visBtn = document.getElementById('btnToggleKeyVis');
+            if (visBtn) visBtn.textContent = 'Lihat';
+            if (countEl) countEl.textContent = products.length;
+            if (testBox) testBox.classList.add('hidden');
+
+            updateAiStatusIndicator();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('geminiApiKeyInput');
+            const btn = document.getElementById('btnToggleKeyVis');
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                if (btn) btn.textContent = 'Sembunyikan';
+            } else {
+                input.type = 'password';
+                if (btn) btn.textContent = 'Lihat';
+            }
+        }
+
+        function saveUserApiKey() {
+            const input = document.getElementById('geminiApiKeyInput');
+            const val = (input?.value || '').trim();
+            if (!val) {
+                showToast('Masukkan Gemini API Key terlebih dahulu (diawali AIza...).', 'error');
+                return;
+            }
+            try {
+                localStorage.setItem(USER_API_KEY_STORAGE, val);
+                updateAiStatusIndicator();
+                showToast('✅ Gemini API Key berhasil disimpan di browser Anda!');
+            } catch (e) {
+                showToast('Gagal menyimpan API Key di browser.', 'error');
+            }
+        }
+
+        function clearUserApiKey() {
+            try {
+                localStorage.removeItem(USER_API_KEY_STORAGE);
+                const input = document.getElementById('geminiApiKeyInput');
+                if (input) input.value = '';
+                const testBox = document.getElementById('apiTestResultBox');
+                if (testBox) testBox.classList.add('hidden');
+                updateAiStatusIndicator();
+                showToast('API Key dihapus dari browser ini.');
+            } catch (e) {
+                showToast('Gagal menghapus API Key.', 'error');
+            }
+        }
+
+        async function testGeminiConnection() {
+            const inputVal = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+            const keyToTest = inputVal || getEffectiveApiKey();
+            const testBox = document.getElementById('apiTestResultBox');
+            const btn = document.getElementById('btnTestApiConnection');
+
+            if (!keyToTest && !isPreviewEnvironmentWithAutoKey()) {
+                testBox.className = 'rounded-xl p-3 text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+                testBox.textContent = '❌ Masukkan Gemini API Key terlebih dahulu (contoh: AIzaSy...) sebelum melakukan tes koneksi.';
+                testBox.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menguji Koneksi...</span>`;
+            testBox.className = 'rounded-xl p-3 text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200';
+            testBox.textContent = '⏳ Menghubungi endpoint Gemini API (gemini-2.5-flash)...';
+            testBox.classList.remove('hidden');
+            lucide.createIcons();
+
+            try {
+                const modelToTest = keyToTest ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelToTest}:generateContent?key=${keyToTest}`;
+                const resp = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: 'Balas singkat dengan kata: KONEKSI_SHOPEE_AFFILIATE_OK' }] }]
+                    })
+                });
+
+                if (!resp.ok) {
+                    const errJson = await resp.json().catch(() => ({}));
+                    const msg = errJson?.error?.message || `HTTP Error ${resp.status}`;
+                    throw new Error(msg);
+                }
+
+                const data = await resp.json();
+                const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (!reply) throw new Error('Respons kosong dari server.');
+
+                // Jika input baru valid, langsung simpan otomatis supaya praktis
+                if (inputVal) {
+                    localStorage.setItem(USER_API_KEY_STORAGE, inputVal);
+                    updateAiStatusIndicator();
+                }
+
+                testBox.className = 'rounded-xl p-3 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+                testBox.textContent = `✅ Koneksi Berhasil! Model ${modelToTest} aktif & siap digunakan untuk Live Search Shopee dan Ide Konten Viral.`;
+                showToast('✅ Koneksi Gemini AI berhasil terverifikasi!');
+            } catch (err) {
+                testBox.className = 'rounded-xl p-3 text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+                testBox.textContent = `❌ Koneksi Gagal: ${err.message}. Pastikan API Key dari Google AI Studio benar & aktif.`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="activity" class="w-4 h-4"></i><span>Tes Koneksi AI</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        function exportProductsJson() {
+            try {
+                const backupPayload = {
+                    app: 'Affiliate Cuan Finder (Shopee Edition)',
+                    exportedAt: new Date().toISOString(),
+                    preferences: {
+                        targetMonthlySales,
+                        applyCap: document.getElementById('applyCapCheckbox')?.checked ?? true,
+                        viewMode
+                    },
+                    products: products
+                };
+                const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateStr = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `shopee-affiliate-backup-${dateStr}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('✅ File backup (.json) berhasil diunduh!');
+            } catch (e) {
+                showToast('Gagal mengekspor data backup.', 'error');
+            }
+        }
+
+        function handleImportProductsJson(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const importedList = Array.isArray(parsed) ? parsed : parsed?.products;
+                    if (!Array.isArray(importedList) || importedList.length === 0) {
+                        throw new Error('Format daftar produk tidak valid.');
+                    }
+
+                    // Validasi struktur dasar produk
+                    const sanitized = importedList.map((item, idx) => ({
+                        id: item.id || ('imp_' + Date.now() + '_' + idx),
+                        name: String(item.name || 'Produk Shopee'),
+                        category: String(item.category || 'Lainnya'),
+                        price: Number(item.price) || 50000,
+                        regCommPct: Number(item.regCommPct) || 5,
+                        xtraCommPct: Number(item.xtraCommPct) || 0,
+                        monthlySales: Number(item.monthlySales) || 100,
+                        rating: Math.min(5, Math.max(1, Number(item.rating) || 4.8)),
+                        shopType: item.shopType || 'Shopee Mall',
+                        highlight: String(item.highlight || ''),
+                        shopeeUrl: String(item.shopeeUrl || `https://shopee.co.id/search?keyword=${encodeURIComponent(item.name || '')}`)
+                    }));
+
+                    products = sanitized;
+                    saveProductsToStorage();
+
+                    if (parsed?.preferences) {
+                        if (typeof parsed.preferences.targetMonthlySales === 'number') {
+                            targetMonthlySales = parsed.preferences.targetMonthlySales;
+                            document.getElementById('targetSalesSlider').value = targetMonthlySales;
+                            document.getElementById('targetSalesBadge').textContent = `${targetMonthlySales} pcs/bln`;
+                        }
+                        if (typeof parsed.preferences.applyCap === 'boolean') {
+                            document.getElementById('applyCapCheckbox').checked = parsed.preferences.applyCap;
+                        }
+                        savePreferences();
+                    }
+
+                    const countEl = document.getElementById('settingsProductCount');
+                    if (countEl) countEl.textContent = products.length;
+                    renderAll();
+                    showToast(`✅ Berhasil mengimpor ${sanitized.length} produk dari file backup!`);
+                } catch (err) {
+                    showToast('File JSON tidak valid: ' + err.message, 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        window.onload = function () {
+            loadProducts();
+            loadPreferences();
+            setViewMode(viewMode);
+            updateAiStatusIndicator();
+            renderAll();
+        };
+    </script>
+</body>
+</html>
